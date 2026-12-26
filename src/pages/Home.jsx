@@ -128,14 +128,14 @@ export default function Home() {
       title: "Habits",
       detail:
         activeHabits.length > 0
-          ? `${habitsDoneCount} of ${activeHabits.length} logged today`
+          ? `${habitsDoneCount} of ${activeHabits.length} completed today`
           : "Build your daily protocol",
       optional: activeHabits.length > 0,
       done: habitsDone,
       doneLabel:
         activeHabits.length > 0
-          ? `All ${activeHabits.length} logged today`
-          : "Logged today",
+          ? `All ${activeHabits.length} completed today`
+          : "Completed today",
       cta: activeHabits.length > 0 ? "Log habits" : "Set up habits",
       action: () => navigate("/habits"),
     },
