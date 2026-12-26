@@ -155,7 +155,7 @@ export default function BodyMap() {
 
       {justLogged && (
         <div className="px-5">
-          <LoggedNextStep onNext={() => navigate("/habits")} />
+          <LoggedNextStep onNext={() => navigate("/protocol")} />
         </div>
       )}
 

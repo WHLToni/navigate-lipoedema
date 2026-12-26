@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import SelectField from "@/components/treatment/SelectField";
 import { EXPERIENCE_OPTIONS, todayKey } from "@/lib/treatments";
 
-export default function SessionForm({ treatments, initial, onSave, onCancel }) {
+export default function SessionForm({ names = [], initial, onSave, onCancel }) {
   const [name, setName] = useState(initial?.treatment_name || "");
   const [date, setDate] = useState(initial?.session_date || todayKey());
   const [duration, setDuration] = useState(
@@ -33,20 +33,20 @@ export default function SessionForm({ treatments, initial, onSave, onCancel }) {
         {initial ? "Edit session" : "Log a session"}
       </p>
 
-      {treatments.length > 0 && (
+      {names.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {treatments.map((treatment) => (
+          {names.map((option) => (
             <button
-              key={treatment.id}
-              onClick={() => setName(treatment.name)}
+              key={option}
+              onClick={() => setName(option)}
               className="px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-all"
               style={
-                name === treatment.name
+                name === option
                   ? { backgroundColor: "#FB4002", borderColor: "#FB4002", color: "#fff" }
                   : { borderColor: "#e0e0e0", color: "#555" }
               }
             >
-              {treatment.name}
+              {option}
             </button>
           ))}
         </div>

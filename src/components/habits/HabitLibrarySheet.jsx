@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Dumbbell, Salad, Sun, FlaskConical, Pill, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeft, Dumbbell, Salad, Sun, FlaskConical, Pill, Sparkles, Plus, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import HabitConfigModal from "./HabitConfigModal";
 
@@ -13,6 +14,13 @@ const HABIT_LIBRARY = {
     "Compression (Garments/Boots)",
     "MLD Therapy",
     "Swimming/Ocean",
+  ],
+  "Clinic Treatments": [
+    "Compression Bandaging",
+    "Pneumatic Compression Pump",
+    "Ultrasound Cavitation",
+    "Shockwave Therapy",
+    "Lymphatic Taping",
   ],
   Metabolic: [
     "Keto/Anti-Inflammatory Diet",
@@ -44,6 +52,7 @@ const HABIT_LIBRARY = {
 
 const CATEGORY_ICONS = {
   "Physical Therapies": Dumbbell,
+  "Clinic Treatments": Sparkles,
   Metabolic: Salad,
   "Circadian / Environmental": Sun,
   Supplements: FlaskConical,
@@ -52,6 +61,7 @@ const CATEGORY_ICONS = {
 
 const CATEGORY_COLORS = {
   "Physical Therapies": "#CCFFCC",
+  "Clinic Treatments": "#FFE5E6",
   Metabolic: "#FFE5E6",
   "Circadian / Environmental": "#CCFFCC",
   Supplements: "#FFE5E6",
@@ -66,6 +76,11 @@ const HABIT_WHY = {
   "Compression (Garments/Boots)": "Provides counter-pressure to reduce capillary leakiness and assist the muscle pump in moving fluid upward.",
   "MLD Therapy": "Manually reroutes lymphatic fluid around congested areas to functional nodes, reducing tissue pressure.",
   "Swimming/Ocean": "Utilizes natural hydrostatic pressure to provide gentle, full-body compression supporting lymphatic return.",
+  "Compression Bandaging": "Short-stretch bandaging applies firmer, layered pressure than garments, often used before a garment refit or during a flare.",
+  "Pneumatic Compression Pump": "Sequenced air chambers mimic the muscle pump and lymphangion contractions to move fluid proximally.",
+  "Ultrasound Cavitation": "Focused ultrasound is used in some clinics on fibrotic, nodular tissue. Evidence is still limited, so record your own response.",
+  "Shockwave Therapy": "Acoustic pulses are used in some clinics on hardened or painful tissue. Evidence is still limited, so record your own response.",
+  "Lymphatic Taping": "Elastic tape lifts the skin slightly to encourage superficial lymphatic flow between sessions.",
   "Keto/Anti-Inflammatory Diet": "Lowers systemic inflammation and stabilizes insulin to reduce sodium-water retention in fat cells.",
   "Low Histamine Diet": "Reduces mast cell activation often associated with Lipedema, lowering tissue swelling and itchiness.",
   "GLP-1 Protocol": "May assist by reducing systemic inflammation and improving disrupted metabolic signaling in Lipedema tissue.",
@@ -147,6 +162,18 @@ export default function HabitLibrarySheet({ activeHabits, onSave, onClose }) {
   const normalize = (h) => typeof h === "string" ? { name: h, cadence: "daily", time_slot: "anytime" } : h;
   const [selected, setSelected] = useState(activeHabits.map(normalize));
   const [configuringHabit, setConfiguringHabit] = useState(null);
+  const [custom, setCustom] = useState("");
+
+  const addCustom = () => {
+    const name = custom.trim();
+    if (!name) return;
+    if (selected.some((h) => h.name === name)) {
+      setCustom("");
+      return;
+    }
+    setConfiguringHabit(name);
+    setCustom("");
+  };
 
   const isSelected = (habit) => selected.some((h) => h.name === habit);
 
@@ -212,6 +239,37 @@ export default function HabitLibrarySheet({ activeHabits, onSave, onClose }) {
             </div>
           );
         })}
+
+        <div className="mb-5 rounded-2xl p-4" style={{ backgroundColor: "#FFCCFF" }}>
+          <div className="flex items-center gap-2 mb-3">
+            <Plus className="w-4 h-4" style={{ color: "#003300" }} />
+            <h4 className="text-sm font-semibold" style={{ color: "#003300" }}>
+              Add your own
+            </h4>
+          </div>
+          <div className="flex gap-2">
+            <Input
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addCustom();
+                }
+              }}
+              placeholder="e.g. Kinesiology session"
+              className="flex-1 bg-white"
+            />
+            <Button
+              onClick={addCustom}
+              disabled={!custom.trim()}
+              className="h-9 px-4 text-xs text-white"
+              style={{ backgroundColor: "#0202FB" }}
+            >
+              Add
+            </Button>
+          </div>
+        </div>
 
         <Button
           onClick={() => onSave(selected)}

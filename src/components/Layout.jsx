@@ -1,12 +1,11 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
-import { Home, Map, ListChecks, Sparkles, TrendingUp, Settings } from "lucide-react";
+import { Home, Map, ListChecks, TrendingUp, Settings } from "lucide-react";
 import InstallBanner from "@/components/InstallBanner";
 
 const navItems = [
   { path: "/", label: "Home", icon: Home },
   { path: "/body-map", label: "Symptom Map", icon: Map },
-  { path: "/habits", label: "Habits", icon: ListChecks },
-  { path: "/treatments", label: "Treatments", icon: Sparkles },
+  { path: "/protocol", label: "Protocol", icon: ListChecks },
   { path: "/trends", label: "Trends", icon: TrendingUp },
   { path: "/settings", label: "Settings", icon: Settings },
 ];

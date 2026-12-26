@@ -9,9 +9,8 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import BodyMap from './pages/BodyMap';
-import Habits from './pages/Habits';
+import Protocol from './pages/Protocol';
 import Medication from './pages/Medication';
-import Treatments from './pages/Treatments';
 import HRT from './pages/HRT';
 import Antihistamines from './pages/Antihistamines';
 import Dashboard from './pages/Dashboard';
@@ -61,8 +60,7 @@ const AuthenticatedApp = () => {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/body-map" element={<BodyMap />} />
-        <Route path="/habits" element={<Habits />} />
-        <Route path="/treatments" element={<Treatments />} />
+        <Route path="/protocol" element={<Protocol />} />
         <Route path="/medication" element={<Medication />} />
         <Route path="/hrt" element={<HRT />} />
         <Route path="/antihistamines" element={<Antihistamines />} />

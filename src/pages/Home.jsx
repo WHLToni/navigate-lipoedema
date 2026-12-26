@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, Zap, Sparkles, ListChecks } from "lucide-react";
+import { Activity, Zap, ListChecks } from "lucide-react";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import TriggerLogger from "@/components/habits/TriggerLogger";
 import TodayProgress from "@/components/home/TodayProgress";
@@ -24,9 +24,6 @@ export default function Home() {
   const [habitLogs, setHabitLogs] = useState([]);
   const [bodyLogs, setBodyLogs] = useState([]);
   const [checkIns, setCheckIns] = useState([]);
-  const [doseEventsToday, setDoseEventsToday] = useState([]);
-  const [injectionsToday, setInjectionsToday] = useState([]);
-  const [sessionsToday, setSessionsToday] = useState([]);
   const [showTriggers, setShowTriggers] = useState(false);
 
   const hour = new Date().getHours();
@@ -37,7 +34,7 @@ export default function Home() {
 
   const loadData = async () => {
     const today = new Date().toISOString().split("T")[0];
-    const [profiles, symptomLogs, regionLogs, checkInsToday, habits, recentCheckIns, doseEvents, injections, sessions] =
+    const [profiles, symptomLogs, regionLogs, checkInsToday, habits, recentCheckIns] =
       await Promise.all([
         base44.entities.UserProfile.filter({}),
         base44.entities.SymptomLog.filter({ log_date: today }),
@@ -45,9 +42,6 @@ export default function Home() {
         base44.entities.DailyCheckIn.filter({ check_in_date: today }),
         base44.entities.HabitLog.list("-log_date", 200),
         base44.entities.DailyCheckIn.list("-check_in_date", 50),
-        base44.entities.DoseEvent.filter({ event_date: today }),
-        base44.entities.MedicationLog.list("-injection_date", 50),
-        base44.entities.TreatmentSession.filter({ session_date: today }),
       ]);
 
     setProfile(profiles[0] || null);
@@ -57,9 +51,6 @@ export default function Home() {
     setHabitLogs(habits);
     setBodyLogs(regionLogs);
     setCheckIns(recentCheckIns);
-    setDoseEventsToday(doseEvents);
-    setInjectionsToday(injections.filter((i) => i.injection_date?.startsWith(today)));
-    setSessionsToday(sessions);
     setLoading(false);
   };
 
@@ -84,8 +75,6 @@ export default function Home() {
   const triggersDone = todayCheckIns.some(
     (c) => (c.triggers?.length || 0) > 0 || c.trigger_other
   );
-  const medsDone =
-    sessionsToday.length > 0 || doseEventsToday.length > 0 || injectionsToday.length > 0;
   const habitsDone = activeHabits.length > 0 && habitsDoneCount >= activeHabits.length;
 
   const morningCheckIn = todayCheckIns.find((c) => c.check_in_type === "morning");
@@ -117,32 +106,21 @@ export default function Home() {
       action: () => setShowTriggers(true),
     },
     {
-      key: "treatments",
-      icon: Sparkles,
-      title: "Treatments",
-      detail: "Compression, MLD, supplements and what you've done",
-      optional: true,
-      done: medsDone,
-      doneLabel: "Recorded today",
-      cta: "Log what you've done",
-      action: () => navigate("/treatments"),
-    },
-    {
-      key: "habits",
+      key: "protocol",
       icon: ListChecks,
-      title: "Habits",
+      title: "Protocol",
       detail:
         activeHabits.length > 0
           ? `${habitsDoneCount} of ${activeHabits.length} completed today`
-          : "Build your daily protocol",
+          : "Add the treatments and habits you use",
       optional: activeHabits.length > 0,
       done: habitsDone,
       doneLabel:
         activeHabits.length > 0
           ? `All ${activeHabits.length} completed today`
           : "Completed today",
-      cta: activeHabits.length > 0 ? "Log habits" : "Set up habits",
-      action: () => navigate("/habits"),
+      cta: activeHabits.length > 0 ? "Open my protocol" : "Set up protocol",
+      action: () => navigate("/protocol"),
     },
   ];
 
