@@ -1,0 +1,86 @@
+{
+  "name": "SymptomLog",
+  "type": "object",
+  "properties": {
+    "log_date": {
+      "type": "string",
+      "title": "Date",
+      "format": "date"
+    },
+    "symptoms": {
+      "type": "array",
+      "title": "Symptoms",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "fatigue": {
+      "type": "number",
+      "title": "Fatigue (1-10)"
+    },
+    "antihistamine_h1": {
+      "type": "boolean",
+      "title": "H1 Antihistamine Taken"
+    },
+    "antihistamine_h2": {
+      "type": "boolean",
+      "title": "H2 Antihistamine Taken"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "log_date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

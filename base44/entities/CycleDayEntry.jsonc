@@ -1,0 +1,79 @@
+{
+  "name": "CycleDayEntry",
+  "type": "object",
+  "properties": {
+    "entry_date": {
+      "type": "string",
+      "title": "Date",
+      "format": "date"
+    },
+    "cycle_day": {
+      "type": "number",
+      "title": "Cycle Day"
+    },
+    "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+        "Menses",
+        "Follicular",
+        "Ovulation",
+        "Luteal"
+      ],
+      "enumColors": [
+        "red",
+        "blue",
+        "green",
+        "purple"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "entry_date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

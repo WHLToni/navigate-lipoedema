@@ -7,12 +7,17 @@ import { format, parseISO } from "date-fns";
 import { motion } from "framer-motion";
 import InsightCard from "../components/dashboard/InsightCard";
 import ExportModal from "../components/dashboard/ExportModal";
+import { resolveCycle, dateKey } from "@/lib/cycle";
+import { averageSeverity } from "@/lib/symptoms";
 
 export default function Dashboard() {
   const [bodyLogs, setBodyLogs] = useState([]);
   const [habitLogs, setHabitLogs] = useState([]);
   const [medLogs, setMedLogs] = useState([]);
   const [checkIns, setCheckIns] = useState([]);
+  const [symptomLogs, setSymptomLogs] = useState([]);
+  const [cycleLogs, setCycleLogs] = useState([]);
+  const [dayEntries, setDayEntries] = useState([]);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showExport, setShowExport] = useState(false);
@@ -58,17 +63,23 @@ export default function Dashboard() {
   }, []);
 
   const loadAllData = async () => {
-    const [body, habits, meds, daily, profiles] = await Promise.all([
+    const [body, habits, meds, daily, profiles, symptoms, cycles, entries] = await Promise.all([
       base44.entities.BodyRegionLog.list("-log_date", 200),
       base44.entities.HabitLog.list("-log_date", 500),
       base44.entities.MedicationLog.list("-injection_date", 50),
       base44.entities.DailyCheckIn.list("-check_in_date", 100),
       base44.entities.UserProfile.filter({}),
+      base44.entities.SymptomLog.list("-log_date", 200),
+      base44.entities.CycleLog.list("-period_start", 100),
+      base44.entities.CycleDayEntry.list("-entry_date", 400),
     ]);
     setBodyLogs(body);
     setHabitLogs(habits);
     setMedLogs(meds);
     setCheckIns(daily);
+    setSymptomLogs(symptoms);
+    setCycleLogs(cycles);
+    setDayEntries(entries);
     setProfile(profiles[0] || null);
     setLoading(false);
   };
@@ -116,11 +127,6 @@ export default function Dashboard() {
   // Experiment Results
   const experimentResults = [];
   const activeHabits = profile?.active_habits || [];
-
-  // Helper: parse systemic notes from DailyCheckIn
-  const getSystemic = (checkIn) => {
-    try { return JSON.parse(checkIn.notes || "{}"); } catch { return {}; }
-  };
 
   activeHabits.forEach((habitName) => {
     const completed = habitLogs.filter(
@@ -178,14 +184,13 @@ export default function Dashboard() {
     }
 
     // Exhaustion insight
-    const exhaustFirst = checkIns
-      .filter((c) => first7Days.has(c.check_in_date))
-      .map((c) => getSystemic(c).exhaustion)
-      .filter(Boolean);
-    const exhaustLast = checkIns
-      .filter((c) => last7Days.has(c.check_in_date))
-      .map((c) => getSystemic(c).exhaustion)
-      .filter(Boolean);
+    const fatigueIn = (days) =>
+      symptomLogs
+        .filter((l) => days.has(l.log_date))
+        .map((l) => l.fatigue)
+        .filter((v) => v !== null && v !== undefined);
+    const exhaustFirst = fatigueIn(first7Days);
+    const exhaustLast = fatigueIn(last7Days);
     if (exhaustFirst.length > 0 && exhaustLast.length > 0) {
       const avgExFirst = exhaustFirst.reduce((a, b) => a + b, 0) / exhaustFirst.length;
       const avgExLast = exhaustLast.reduce((a, b) => a + b, 0) / exhaustLast.length;
@@ -228,22 +233,36 @@ export default function Dashboard() {
 
   // Cycle-phase correlation insight
   const cycleInsight = (() => {
-    const lutealMensesCheckins = checkIns.filter((c) => {
-      const phase = (() => { try { return JSON.parse(c.notes || "{}").cyclePhase; } catch { return null; } })();
-      return phase === "Luteal" || phase === "Menses";
+    if (symptomLogs.length === 0) return null;
+
+    const periodStarts = cycleLogs.map((c) => dateKey(c.period_start)).filter(Boolean).sort();
+    const overrideMap = {};
+    dayEntries.forEach((d) => {
+      const key = dateKey(d.entry_date);
+      if (key) overrideMap[key] = d;
     });
-    if (lutealMensesCheckins.length < 2) return null;
-    const painDates = new Set(lutealMensesCheckins.map((c) => c.check_in_date));
-    const relevantPain = bodyLogs.filter((l) => painDates.has(l.log_date?.split("T")[0]));
-    if (relevantPain.length === 0) return null;
-    const avgPain = relevantPain.reduce((s, l) => s + (l.pain_score || 0), 0) / relevantPain.length;
-    const overallAvg = bodyLogs.length > 0
-      ? bodyLogs.reduce((s, l) => s + (l.pain_score || 0), 0) / bodyLogs.length
-      : 0;
-    if (avgPain - overallAvg > 1) {
+
+    const rows = symptomLogs
+      .map((log) => ({
+        log,
+        cycle: resolveCycle(log.log_date, { periodStarts, overrideMap }),
+        severity: averageSeverity(log.symptoms || []),
+      }))
+      .filter((r) => r.cycle?.phase && r.severity !== null);
+
+    if (rows.length === 0) return null;
+
+    const inPhases = rows.filter((r) => r.cycle.phase === "Luteal" || r.cycle.phase === "Menses");
+    if (inPhases.length < 2) return null;
+
+    const avg = (list) => list.reduce((s, r) => s + r.severity, 0) / list.length;
+    const phaseAvg = avg(inPhases);
+    const overallAvg = avg(rows);
+
+    if (phaseAvg - overallAvg > 1) {
       return {
-        title: "Cycle-Linked Pain Pattern",
-        description: `Your pain scores average ${avgPain.toFixed(1)} during Luteal/Menses phases vs ${overallAvg.toFixed(1)} overall. Consider extra support during these phases.`,
+        title: "Cycle-Linked Symptom Pattern",
+        description: `Your symptom severity averages ${phaseAvg.toFixed(1)}/10 during Luteal and Menses phases vs ${overallAvg.toFixed(1)}/10 overall, across ${inPhases.length} logged days. This is a pattern in your own records, not a cause.`,
         icon: "🌙",
         type: "alert",
       };

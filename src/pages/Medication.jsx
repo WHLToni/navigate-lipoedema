@@ -7,6 +7,7 @@ import { Plus, AlertTriangle, Syringe, Calendar, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import MedicationHistory from "../components/medication/MedicationHistory";
 import InjectionSiteSelector from "../components/medication/InjectionSiteSelector";
+import TreatmentTracker from "../components/treatment/TreatmentTracker";
 
 export default function Medication() {
   const [logs, setLogs] = useState([]);
@@ -184,6 +185,20 @@ export default function Medication() {
 
       <div className="px-5">
         <MedicationHistory logs={logs} onReload={loadLogs} />
+      </div>
+
+      {/* HRT & antihistamine tracking */}
+      <div className="px-5 mt-8">
+        <h2
+          className="text-lg mb-1"
+          style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
+        >
+          HRT &amp; Antihistamines
+        </h2>
+        <p className="text-xs text-muted-foreground mb-3">
+          Record treatment periods and dose changes. This is your own record, not dosage advice.
+        </p>
+        <TreatmentTracker />
       </div>
     </div>
   );

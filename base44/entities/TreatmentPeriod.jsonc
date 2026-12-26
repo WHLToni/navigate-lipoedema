@@ -1,0 +1,102 @@
+{
+  "name": "TreatmentPeriod",
+  "type": "object",
+  "properties": {
+    "treatment_type": {
+      "type": "string",
+      "title": "Treatment Type",
+      "enum": [
+        "HRT",
+        "Antihistamine"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "title": "Treatment Name"
+    },
+    "hormone": {
+      "type": "string",
+      "title": "Hormone",
+      "enum": [
+        "Estrogen",
+        "Progesterone",
+        "DHEA",
+        "Testosterone",
+        "Combination",
+        "Other"
+      ],
+      "enumColors": [
+        "pink",
+        "purple",
+        "blue",
+        "yellow",
+        "gray",
+        "gray"
+      ]
+    },
+    "start_date": {
+      "type": "string",
+      "title": "Start Date",
+      "format": "date"
+    },
+    "end_date": {
+      "type": "string",
+      "title": "End Date",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "treatment_type",
+    "name",
+    "start_date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

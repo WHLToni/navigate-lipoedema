@@ -1,0 +1,163 @@
+{
+  "name": "DoseEvent",
+  "type": "object",
+  "properties": {
+    "event_date": {
+      "type": "string",
+      "title": "Date",
+      "format": "date"
+    },
+    "treatment_type": {
+      "type": "string",
+      "title": "Treatment Type",
+      "enum": [
+        "HRT",
+        "Antihistamine"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    },
+    "medication_name": {
+      "type": "string",
+      "title": "Medication / Product"
+    },
+    "hormone": {
+      "type": "string",
+      "title": "Hormone",
+      "enum": [
+        "Estrogen",
+        "Progesterone",
+        "DHEA",
+        "Testosterone",
+        "Combination",
+        "Other"
+      ],
+      "enumColors": [
+        "pink",
+        "purple",
+        "blue",
+        "yellow",
+        "gray",
+        "gray"
+      ]
+    },
+    "dose": {
+      "type": "number",
+      "title": "Dose"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Unit",
+      "enum": [
+        "mg",
+        "mcg",
+        "g",
+        "ml",
+        "patch",
+        "pump",
+        "tablet",
+        "drop"
+      ],
+      "enumColors": [
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray"
+      ]
+    },
+    "route": {
+      "type": "string",
+      "title": "Route",
+      "enum": [
+        "Oral",
+        "Transdermal",
+        "Subcutaneous",
+        "Intramuscular",
+        "Vaginal",
+        "Topical",
+        "Other"
+      ],
+      "enumColors": [
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        "gray"
+      ]
+    },
+    "change_type": {
+      "type": "string",
+      "title": "Change",
+      "enum": [
+        "Started",
+        "Dose change",
+        "Stopped",
+        "Ongoing"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "gray"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "event_date",
+    "treatment_type",
+    "medication_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

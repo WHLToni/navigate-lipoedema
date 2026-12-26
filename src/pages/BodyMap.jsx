@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import BodySvgFront from "../components/body/BodySvgFront";
 import BodySvgBack from "../components/body/BodySvgBack";
 import RegionBottomSheet from "../components/body/RegionBottomSheet";
 import MeasurementsTab from "../components/body/MeasurementsTab";
+import SymptomLogger from "../components/symptoms/SymptomLogger";
+import CycleTracker from "../components/cycle/CycleTracker";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Map, Activity, Ruler, CheckCircle2, Circle } from "lucide-react";
 
@@ -16,31 +16,8 @@ export default function BodyMap() {
   const [regionData, setRegionData] = useState({});
   const [loading, setLoading] = useState(true);
 
-  const [mcasSymptoms, setMcasSymptoms] = useState([]);
-  const [exhaustion, setExhaustion] = useState(5);
-  const [migraineIntensity, setMigraineIntensity] = useState(1);
-  const [cyclePhase, setCyclePhase] = useState("N/A");
-  const [systemicSaved, setSystemicSaved] = useState(false);
+  const [systemicDone, setSystemicDone] = useState(false);
   const [measurementsSaved, setMeasurementsSaved] = useState(false);
-
-  const MCAS_OPTIONS = ["Rash/Hives", "Itchy Skin", "Flushing", "Headache"];
-  const CYCLE_PHASES = ["Menses", "Follicular", "Ovulation", "Luteal", "N/A"];
-
-  const toggleMcas = (item) =>
-    setMcasSymptoms((prev) =>
-      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
-    );
-
-  const saveSystemic = async () => {
-    const today = new Date().toISOString().split("T")[0];
-    await base44.entities.DailyCheckIn.create({
-      check_in_type: "symptom_deep_dive",
-      check_in_date: today,
-      triggers: mcasSymptoms,
-      notes: JSON.stringify({ exhaustion, migraineIntensity, cyclePhase }),
-    });
-    setSystemicSaved(true);
-  };
 
   useEffect(() => { loadRegionData(); }, []);
 
@@ -86,7 +63,6 @@ export default function BodyMap() {
 
   const regionCount = Object.keys(regionData).length;
   const activeSelStyle = { backgroundColor: "#FB4002", color: "#fff", borderColor: "#FB4002" };
-  const inactiveSelStyle = { borderColor: "#e0e0e0", color: "#555" };
 
   if (loading) {
     return (
@@ -243,8 +219,8 @@ export default function BodyMap() {
             sectionKey="systemic"
             icon={Activity}
             title="Systemic Symptoms"
-            statusLabel={systemicSaved ? "Logged for today" : "MCAS, exhaustion, cycle phase"}
-            isDone={systemicSaved}
+            statusLabel={systemicDone ? "Logged for today" : "MCAS symptoms, fatigue & cycle"}
+            isDone={systemicDone}
           />
           <AnimatePresence initial={false}>
             {openSection === "systemic" && (
@@ -257,69 +233,8 @@ export default function BodyMap() {
                 className="overflow-hidden"
               >
                 <div className="pt-3 space-y-4">
-                  <div className="bg-card rounded-2xl p-5 border border-border">
-                    <h3 className="text-base text-pakistani-green mb-3" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
-                      MCAS Symptoms
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {MCAS_OPTIONS.map((opt) => (
-                        <button
-                          key={opt}
-                          onClick={() => toggleMcas(opt)}
-                          className="px-3 py-2 rounded-full text-xs font-medium border-2 transition-all"
-                          style={mcasSymptoms.includes(opt) ? activeSelStyle : inactiveSelStyle}
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-card rounded-2xl p-5 border border-border space-y-5">
-                    <div>
-                      <div className="flex justify-between mb-2">
-                        <span className="text-sm font-medium">Exhaustion</span>
-                        <span className="text-sm font-medium" style={{ color: "#FB4002" }}>{exhaustion}</span>
-                      </div>
-                      <Slider value={[exhaustion]} onValueChange={([v]) => setExhaustion(v)} min={1} max={10} step={1} />
-                      <div className="flex justify-between text-xs text-muted-foreground mt-1"><span>Low</span><span>High</span></div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-2">
-                        <span className="text-sm font-medium">Migraine Intensity</span>
-                        <span className="text-sm font-medium" style={{ color: "#FB4002" }}>{migraineIntensity}</span>
-                      </div>
-                      <Slider value={[migraineIntensity]} onValueChange={([v]) => setMigraineIntensity(v)} min={1} max={10} step={1} />
-                      <div className="flex justify-between text-xs text-muted-foreground mt-1"><span>Mild</span><span>Severe</span></div>
-                    </div>
-                  </div>
-
-                  <div className="bg-card rounded-2xl p-5 border border-border">
-                    <h3 className="text-base text-pakistani-green mb-3" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
-                      Menstrual Cycle Phase
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {CYCLE_PHASES.map((phase) => (
-                        <button
-                          key={phase}
-                          onClick={() => setCyclePhase(phase)}
-                          className="px-3 py-2 rounded-full text-xs font-medium border-2 transition-all"
-                          style={cyclePhase === phase ? activeSelStyle : inactiveSelStyle}
-                        >
-                          {phase}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={saveSystemic}
-                    disabled={systemicSaved}
-                    className="w-full h-12 text-white font-medium"
-                    style={{ backgroundColor: systemicSaved ? "#888" : "#FB4002" }}
-                  >
-                    {systemicSaved ? "Saved ✓" : "Save Systemic Log"}
-                  </Button>
+                  <SymptomLogger onSaved={() => setSystemicDone(true)} />
+                  <CycleTracker />
                 </div>
               </motion.div>
             )}

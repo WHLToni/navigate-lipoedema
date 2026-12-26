@@ -6,6 +6,9 @@ import {
 import { format, parseISO, subDays } from "date-fns";
 import { motion } from "framer-motion";
 import { TrendingDown, TrendingUp, Minus } from "lucide-react";
+import SymptomCycleChart from "../components/trends/SymptomCycleChart";
+import PhaseComparison from "../components/trends/PhaseComparison";
+import TreatmentTimeline from "../components/trends/TreatmentTimeline";
 
 const RANGE_OPTIONS = [
   { label: "2W", days: 14 },
@@ -347,6 +350,37 @@ export default function Trends() {
           )}
         </>
       )}
+
+      {/* Symptoms, cycle and treatment patterns */}
+      <div className="px-5 mb-6 mt-2">
+        <h2
+          className="text-base mb-2"
+          style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
+        >
+          Symptoms, Cycle &amp; Treatment
+        </h2>
+        <SymptomCycleChart />
+      </div>
+
+      <div className="px-5 mb-6">
+        <h2
+          className="text-base mb-2"
+          style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
+        >
+          Symptom by Cycle Phase
+        </h2>
+        <PhaseComparison />
+      </div>
+
+      <div className="px-5 mb-10">
+        <h2
+          className="text-base mb-2"
+          style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
+        >
+          Treatment Changes
+        </h2>
+        <TreatmentTimeline />
+      </div>
     </div>
   );
 }
