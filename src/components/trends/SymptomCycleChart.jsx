@@ -9,11 +9,14 @@ import {
   Tooltip,
   ResponsiveContainer,
   ReferenceLine,
+  ReferenceArea,
 } from "recharts";
 import { format, parseISO, subDays } from "date-fns";
 import useCycleData from "@/hooks/useCycleData";
 import { averageSeverity } from "@/lib/symptoms";
 import { PHASE_COLORS, CYCLE_PHASES, dateKey } from "@/lib/cycle";
+import { detectPossibleFlares } from "@/lib/flares";
+import PossibleFlareList from "./PossibleFlareList";
 
 const RANGES = [
   { label: "30 days", days: 30 },
@@ -24,6 +27,7 @@ export default function SymptomCycleChart() {
   const { forDate, loading: cycleLoading } = useCycleData();
   const [logs, setLogs] = useState([]);
   const [events, setEvents] = useState([]);
+  const [triggerRecords, setTriggerRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [days, setDays] = useState(30);
 
@@ -32,8 +36,12 @@ export default function SymptomCycleChart() {
       base44.entities.SymptomLog.list("-log_date", 400),
       base44.entities.DoseEvent.list("-event_date", 400),
       base44.entities.TreatmentPeriod.list("-start_date", 200),
-    ]).then(([symptomLogs, doseEvents, periods]) => {
+      base44.entities.DailyCheckIn.list("-check_in_date", 400),
+    ]).then(([symptomLogs, doseEvents, periods, checkIns]) => {
       setLogs(symptomLogs);
+      setTriggerRecords(
+        checkIns.filter((c) => (c.triggers?.length || 0) > 0 || c.trigger_other)
+      );
       const markers = [];
       periods.forEach((p) => {
         if (p.start_date) markers.push({ date: dateKey(p.start_date), label: `Started ${p.name}` });
@@ -61,6 +69,11 @@ export default function SymptomCycleChart() {
         fatigue: l.fatigue ?? null,
         cycleDay: cycle?.cycleDay ?? null,
         phase: cycle?.phase ?? null,
+        topSymptoms: [...(l.symptoms || [])]
+          .filter((s) => s && s.severity > 0)
+          .sort((a, b) => b.severity - a.severity)
+          .slice(0, 3)
+          .map((s) => s.name),
       };
     })
     .filter((r) => r.severity !== null || r.fatigue !== null);
@@ -69,6 +82,8 @@ export default function SymptomCycleChart() {
     date && new Date(date + "T00:00:00") >= cutoff && new Date(date + "T00:00:00") <= new Date();
 
   const markers = events.filter((m) => inRange(m.date));
+
+  const { baseline, threshold, flares } = detectPossibleFlares(rows);
 
   const hasCycle = rows.some((r) => r.phase);
 
@@ -137,6 +152,25 @@ export default function SymptomCycleChart() {
             }}
             formatter={(value, name) => [value ?? "—", name]}
           />
+          {flares.map((f) => (
+            <ReferenceArea
+              key={f.id}
+              x1={f.start}
+              x2={f.end}
+              y1={0}
+              y2={10}
+              fill="#FB4002"
+              fillOpacity={0.1}
+            />
+          ))}
+          {threshold !== null && (
+            <ReferenceLine
+              y={threshold}
+              stroke="#0a0a0a"
+              strokeDasharray="4 4"
+              strokeOpacity={0.25}
+            />
+          )}
           {markers.map((m, i) => (
             <ReferenceLine
               key={`${m.date}-${i}`}
@@ -194,6 +228,14 @@ export default function SymptomCycleChart() {
           </div>
         </div>
       )}
+
+      <PossibleFlareList
+        flares={flares}
+        baseline={baseline}
+        threshold={threshold}
+        triggerRecords={triggerRecords}
+        markers={markers}
+      />
 
       {markers.length > 0 && (
         <div className="mt-3 pt-3 border-t border-border">
