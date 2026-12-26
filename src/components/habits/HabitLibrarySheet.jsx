@@ -24,7 +24,8 @@ const HABIT_LIBRARY = {
     "Lymphatic Taping",
   ],
   Metabolic: [
-    "Keto/Anti-Inflammatory Diet",
+    "Keto Diet",
+    "Anti-Inflammatory Diet",
     "Low Histamine Diet",
     "GLP-1 Protocol",
   ],
@@ -83,6 +84,8 @@ const HABIT_WHY = {
   "Ultrasound Cavitation": "Focused ultrasound is used in some clinics on fibrotic, nodular tissue. Evidence is still limited, so record your own response.",
   "Shockwave Therapy": "Acoustic pulses are used in some clinics on hardened or painful tissue. Evidence is still limited, so record your own response.",
   "Lymphatic Taping": "Elastic tape lifts the skin slightly to encourage superficial lymphatic flow between sessions.",
+  "Keto Diet": "Lowers insulin and shifts the body away from sodium-water retention in fat cells.",
+  "Anti-Inflammatory Diet": "Reduces systemic inflammation, which is thought to drive tissue swelling and progression.",
   "Keto/Anti-Inflammatory Diet": "Lowers systemic inflammation and stabilizes insulin to reduce sodium-water retention in fat cells.",
   "Low Histamine Diet": "Reduces mast cell activation often associated with Lipedema, lowering tissue swelling and itchiness.",
   "GLP-1 Protocol": "May assist by reducing systemic inflammation and improving disrupted metabolic signaling in Lipedema tissue.",
