@@ -77,7 +77,7 @@ export default function TreatmentTracker({ treatmentType = "HRT" }) {
         </p>
         <p className="text-xs text-muted-foreground mt-1">
           {treatmentType === "HRT"
-            ? "Add each hormone treatment once — product, dose and route. Then log only the changes, not the same details again."
+            ? "Add each hormone treatment/product once - product, dose and route - using the Add a New Treatment button below. Then log any changes to that treatment (e.g. dosage change, or frequency change) using the Log a Change button below."
             : "Add each antihistamine once — product and dose. Then log only the changes, not the same details again."}
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function TreatmentTracker({ treatmentType = "HRT" }) {
             onClick={() => setMode("period")}
             className="flex-1 h-11 text-xs"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" /> Add a treatment
+            <Plus className="w-3.5 h-3.5 mr-1.5" /> Add a new treatment
           </Button>
           <Button
             variant="outline"

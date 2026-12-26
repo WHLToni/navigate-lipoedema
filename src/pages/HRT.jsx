@@ -19,7 +19,7 @@ export default function HRT() {
           className="text-4xl"
           style={{ fontFamily: "var(--font-display)", color: "#0a0a0a", lineHeight: 1.1 }}
         >
-          HRT
+          Hormone Therapy
         </h1>
         <div className="brand-rule" />
         <p className="text-sm text-muted-foreground">
