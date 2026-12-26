@@ -1,0 +1,91 @@
+{
+  "name": "WeeklyCheckIn",
+  "type": "object",
+  "properties": {
+    "week_start": {
+      "type": "string",
+      "title": "Week Starting",
+      "format": "date"
+    },
+    "symptom_burden": {
+      "type": "number",
+      "title": "Symptom burden (1-10)",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "daily_impact": {
+      "type": "number",
+      "title": "Impact on daily life (1-10)",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "tissue_change": {
+      "type": "string",
+      "title": "Tissue change this week",
+      "enum": [
+        "Better",
+        "No change",
+        "Worse",
+        "Not sure"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "red",
+        "blue"
+      ]
+    },
+    "treatment_notes": {
+      "type": "string",
+      "title": "Treatments used this week"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "week_start"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

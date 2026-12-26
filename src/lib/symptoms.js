@@ -1,4 +1,7 @@
 export const COMMON_SYMPTOMS = [
+  "Heaviness in legs",
+  "Tissue tenderness",
+  "Tightness / pressure",
   "Flushing",
   "Itching",
   "Hives / Rash",

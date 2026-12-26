@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, Zap, Pill, ListChecks } from "lucide-react";
+import { Activity, Zap, Sparkles, ListChecks } from "lucide-react";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import TriggerLogger from "@/components/habits/TriggerLogger";
 import TodayProgress from "@/components/home/TodayProgress";
@@ -10,6 +10,7 @@ import NextStepCard from "@/components/home/NextStepCard";
 import TodayChecklist from "@/components/home/TodayChecklist";
 import SunlightCard from "@/components/home/SunlightCard";
 import WeeklySummary from "@/components/home/WeeklySummary";
+import WeeklyCheckInCard from "@/components/home/WeeklyCheckInCard";
 
 const habitName = (habit) => (typeof habit === "string" ? habit : habit.name);
 
@@ -25,6 +26,7 @@ export default function Home() {
   const [checkIns, setCheckIns] = useState([]);
   const [doseEventsToday, setDoseEventsToday] = useState([]);
   const [injectionsToday, setInjectionsToday] = useState([]);
+  const [sessionsToday, setSessionsToday] = useState([]);
   const [showTriggers, setShowTriggers] = useState(false);
 
   const hour = new Date().getHours();
@@ -35,7 +37,7 @@ export default function Home() {
 
   const loadData = async () => {
     const today = new Date().toISOString().split("T")[0];
-    const [profiles, symptomLogs, regionLogs, checkInsToday, habits, recentCheckIns, doseEvents, injections] =
+    const [profiles, symptomLogs, regionLogs, checkInsToday, habits, recentCheckIns, doseEvents, injections, sessions] =
       await Promise.all([
         base44.entities.UserProfile.filter({}),
         base44.entities.SymptomLog.filter({ log_date: today }),
@@ -45,6 +47,7 @@ export default function Home() {
         base44.entities.DailyCheckIn.list("-check_in_date", 50),
         base44.entities.DoseEvent.filter({ event_date: today }),
         base44.entities.MedicationLog.list("-injection_date", 50),
+        base44.entities.TreatmentSession.filter({ session_date: today }),
       ]);
 
     setProfile(profiles[0] || null);
@@ -56,6 +59,7 @@ export default function Home() {
     setCheckIns(recentCheckIns);
     setDoseEventsToday(doseEvents);
     setInjectionsToday(injections.filter((i) => i.injection_date?.startsWith(today)));
+    setSessionsToday(sessions);
     setLoading(false);
   };
 
@@ -80,7 +84,8 @@ export default function Home() {
   const triggersDone = todayCheckIns.some(
     (c) => (c.triggers?.length || 0) > 0 || c.trigger_other
   );
-  const medsDone = doseEventsToday.length > 0 || injectionsToday.length > 0;
+  const medsDone =
+    sessionsToday.length > 0 || doseEventsToday.length > 0 || injectionsToday.length > 0;
   const habitsDone = activeHabits.length > 0 && habitsDoneCount >= activeHabits.length;
 
   const morningCheckIn = todayCheckIns.find((c) => c.check_in_type === "morning");
@@ -90,7 +95,7 @@ export default function Home() {
       key: "symptoms",
       icon: Activity,
       title: "Symptoms & pain",
-      detail: "MCAS symptoms, fatigue and your body map",
+      detail: "Symptoms, pain and your body map",
       done: symptomsDone,
       doneLabel: `Logged today${
         regionLogsToday.length > 0
@@ -112,15 +117,15 @@ export default function Home() {
       action: () => setShowTriggers(true),
     },
     {
-      key: "medication",
-      icon: Pill,
-      title: "Medication & treatment",
-      detail: "Injection, HRT or antihistamine changes",
+      key: "treatments",
+      icon: Sparkles,
+      title: "Treatments",
+      detail: "Compression, MLD, supplements and what you've done",
       optional: true,
       done: medsDone,
       doneLabel: "Recorded today",
-      cta: "Open medication",
-      action: () => navigate("/medication"),
+      cta: "Log what you've done",
+      action: () => navigate("/treatments"),
     },
     {
       key: "habits",
@@ -170,6 +175,7 @@ export default function Home() {
           <TodayProgress done={doneCount} total={tasks.length} />
           <NextStepCard task={nextTask} onAction={(t) => t.action()} />
           <TodayChecklist tasks={tasks} onAction={(t) => t.action()} />
+          <WeeklyCheckInCard />
           <SunlightCard existing={morningCheckIn} onSaved={loadData} />
           <WeeklySummary
             habitLogs={habitLogs}

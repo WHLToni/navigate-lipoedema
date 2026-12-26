@@ -1,0 +1,84 @@
+{
+  "name": "TreatmentSession",
+  "type": "object",
+  "properties": {
+    "treatment_name": {
+      "type": "string",
+      "title": "Treatment"
+    },
+    "session_date": {
+      "type": "string",
+      "title": "Date",
+      "format": "date"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "title": "Duration (minutes)"
+    },
+    "experience": {
+      "type": "string",
+      "title": "How it felt",
+      "enum": [
+        "Better",
+        "No change",
+        "Worse",
+        "Not sure"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "red",
+        "blue"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "treatment_name",
+    "session_date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

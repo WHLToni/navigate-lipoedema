@@ -9,6 +9,8 @@ import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import SymptomCycleChart from "../components/trends/SymptomCycleChart";
 import PhaseComparison from "../components/trends/PhaseComparison";
 import TreatmentTimeline from "../components/trends/TreatmentTimeline";
+import WeeklyCheckInTrend from "../components/trends/WeeklyCheckInTrend";
+import TreatmentSessionTimeline from "../components/trends/TreatmentSessionTimeline";
 
 const RANGE_OPTIONS = [
   { label: "2W", days: 14 },
@@ -351,8 +353,19 @@ export default function Trends() {
         </>
       )}
 
-      {/* Symptoms, cycle and treatment patterns */}
+      {/* Weekly progress check-ins */}
       <div className="px-5 mb-6 mt-2">
+        <h2
+          className="text-base mb-2"
+          style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
+        >
+          Weekly Check-ins
+        </h2>
+        <WeeklyCheckInTrend />
+      </div>
+
+      {/* Symptoms, cycle and treatment patterns */}
+      <div className="px-5 mb-6">
         <h2
           className="text-base mb-2"
           style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
@@ -372,7 +385,7 @@ export default function Trends() {
         <PhaseComparison />
       </div>
 
-      <div className="px-5 mb-10">
+      <div className="px-5 mb-6">
         <h2
           className="text-base mb-2"
           style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
@@ -380,6 +393,16 @@ export default function Trends() {
           Treatment Changes
         </h2>
         <TreatmentTimeline />
+      </div>
+
+      <div className="px-5 mb-10">
+        <h2
+          className="text-base mb-2"
+          style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
+        >
+          Treatment Sessions
+        </h2>
+        <TreatmentSessionTimeline />
       </div>
     </div>
   );

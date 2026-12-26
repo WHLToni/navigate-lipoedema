@@ -132,7 +132,7 @@ export default function SymptomLogger({ onSaved }) {
             className="text-base text-pakistani-green"
             style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}
           >
-            MCAS &amp; Histamine Symptoms
+            Today's Symptoms
           </h3>
           <Input
             type="date"

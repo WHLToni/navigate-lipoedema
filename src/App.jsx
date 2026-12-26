@@ -11,6 +11,7 @@ import Home from './pages/Home';
 import BodyMap from './pages/BodyMap';
 import Habits from './pages/Habits';
 import Medication from './pages/Medication';
+import Treatments from './pages/Treatments';
 import HRT from './pages/HRT';
 import Antihistamines from './pages/Antihistamines';
 import Dashboard from './pages/Dashboard';
@@ -61,6 +62,7 @@ const AuthenticatedApp = () => {
         <Route path="/" element={<Home />} />
         <Route path="/body-map" element={<BodyMap />} />
         <Route path="/habits" element={<Habits />} />
+        <Route path="/treatments" element={<Treatments />} />
         <Route path="/medication" element={<Medication />} />
         <Route path="/hrt" element={<HRT />} />
         <Route path="/antihistamines" element={<Antihistamines />} />
