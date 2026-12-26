@@ -146,7 +146,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="px-5 pt-10 pb-6">
+      <div className="max-w-xl mx-auto px-5 pt-10 pb-6">
 
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
@@ -175,7 +175,6 @@ export default function Home() {
             habitLogs={habitLogs}
             bodyLogs={bodyLogs}
             checkIns={checkIns}
-            profile={profile}
           />
         </motion.div>
       </div>

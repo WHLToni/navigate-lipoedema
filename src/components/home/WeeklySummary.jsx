@@ -1,7 +1,7 @@
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function WeeklySummary({ habitLogs, bodyLogs, checkIns, profile }) {
+export default function WeeklySummary({ habitLogs, bodyLogs, checkIns }) {
   const today = new Date().toISOString().split("T")[0];
 
   // --- Habit streak ---
@@ -81,27 +81,6 @@ export default function WeeklySummary({ habitLogs, bodyLogs, checkIns, profile }
           )}
         </div>
       </motion.div>
-
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-        <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Your Profile</p>
-        <div className="bg-card/60 rounded-xl px-3 py-2.5 border border-border/50">
-          <div className="flex gap-4 flex-wrap">
-            <ProfileItem label="Stage" value={profile.stage || "Not set"} />
-            <ProfileItem label="Type" value={profile.type?.join(", ") || "Not set"} />
-            <ProfileItem label="Life Stage" value={profile.life_stage || "Not set"} />
-            <ProfileItem label="Active Habits" value={`${profile.active_habits?.length || 0}`} />
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
-function ProfileItem({ label, value }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[10px] text-muted-foreground">{label}</p>
-      <p className="text-xs font-semibold text-foreground">{value}</p>
     </div>
   );
 }

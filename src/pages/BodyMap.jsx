@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import BodySvgFront from "../components/body/BodySvgFront";
 import BodySvgBack from "../components/body/BodySvgBack";
@@ -7,10 +8,13 @@ import MeasurementsTab from "../components/body/MeasurementsTab";
 import SymptomLogger from "../components/symptoms/SymptomLogger";
 import CycleTracker from "../components/cycle/CycleTracker";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Map, Activity, Ruler, CheckCircle2, Circle } from "lucide-react";
+import { ChevronDown, Map, Activity, Ruler, CheckCircle2, Circle, ArrowLeft } from "lucide-react";
+import LoggedNextStep from "../components/body/LoggedNextStep";
 
 export default function BodyMap() {
+  const navigate = useNavigate();
   const [openSection, setOpenSection] = useState("body");
+  const [justLogged, setJustLogged] = useState(false);
   const [view, setView] = useState("front");
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [regionData, setRegionData] = useState({});
@@ -42,6 +46,7 @@ export default function BodyMap() {
     await base44.entities.BodyRegionLog.create({ ...data, view });
     setRegionData((prev) => ({ ...prev, [data.region_id]: data }));
     setSelectedRegion(null);
+    showNextStep();
   };
 
   const handleClear = async (regionId) => {
@@ -60,6 +65,11 @@ export default function BodyMap() {
 
   const toggleSection = (key) =>
     setOpenSection((prev) => (prev === key ? null : key));
+
+  const showNextStep = () => {
+    setJustLogged(true);
+    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const regionCount = Object.keys(regionData).length;
   const activeSelStyle = { backgroundColor: "#FB4002", color: "#fff", borderColor: "#FB4002" };
@@ -125,8 +135,14 @@ export default function BodyMap() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="px-5 pt-10 pb-4">
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-1 text-xs font-medium text-muted-foreground mb-2"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to today
+        </button>
         <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground mb-0.5">
-          Log Today
+          Step 1 · Log Today
         </p>
         <h1 className="text-4xl" style={{ fontFamily: "var(--font-display)", color: "#0a0a0a", lineHeight: 1.1 }}>
           Symptom Map
@@ -136,6 +152,12 @@ export default function BodyMap() {
           Complete all three sections for a full picture of today's symptoms.
         </p>
       </div>
+
+      {justLogged && (
+        <div className="px-5">
+          <LoggedNextStep onNext={() => navigate("/habits")} />
+        </div>
+      )}
 
       {/* Section Cards */}
       <div className="px-5 pb-10 space-y-3">
@@ -233,7 +255,12 @@ export default function BodyMap() {
                 className="overflow-hidden"
               >
                 <div className="pt-3 space-y-4">
-                  <SymptomLogger onSaved={() => setSystemicDone(true)} />
+                  <SymptomLogger
+                    onSaved={() => {
+                      setSystemicDone(true);
+                      showNextStep();
+                    }}
+                  />
                   <CycleTracker />
                 </div>
               </motion.div>
