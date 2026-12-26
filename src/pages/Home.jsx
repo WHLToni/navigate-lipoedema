@@ -1,26 +1,31 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Sun, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
-import OnboardingWizard from "../components/onboarding/OnboardingWizard";
-import BodySvgFront from "../components/body/BodySvgFront";
-import { FRONT_REGIONS } from "../components/body/BodySvgFront";
-import { motion } from "framer-motion";
-import DailyBriefing from "../components/home/DailyBriefing";
+import { AnimatePresence, motion } from "framer-motion";
+import { Activity, Zap, Pill, ListChecks } from "lucide-react";
+import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
+import TriggerLogger from "@/components/habits/TriggerLogger";
+import TodayProgress from "@/components/home/TodayProgress";
+import NextStepCard from "@/components/home/NextStepCard";
+import TodayChecklist from "@/components/home/TodayChecklist";
+import SunlightCard from "@/components/home/SunlightCard";
+import WeeklySummary from "@/components/home/WeeklySummary";
 
-const QUICK_SCAN_REGIONS = ["left-upper-thigh", "right-upper-thigh", "left-inner-thigh", "right-inner-thigh", "abdomen"];
+const habitName = (habit) => (typeof habit === "string" ? habit : habit.name);
 
 export default function Home() {
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [morningDone, setMorningDone] = useState(false);
-  const [sunlight, setSunlight] = useState(null);
-  const [painScans, setPainScans] = useState({});
-  const [todayCheckIn, setTodayCheckIn] = useState(null);
+  const [symptomLogsToday, setSymptomLogsToday] = useState([]);
+  const [regionLogsToday, setRegionLogsToday] = useState([]);
+  const [todayCheckIns, setTodayCheckIns] = useState([]);
   const [habitLogs, setHabitLogs] = useState([]);
   const [bodyLogs, setBodyLogs] = useState([]);
   const [checkIns, setCheckIns] = useState([]);
+  const [doseEventsToday, setDoseEventsToday] = useState([]);
+  const [injectionsToday, setInjectionsToday] = useState([]);
+  const [showTriggers, setShowTriggers] = useState(false);
 
   const hour = new Date().getHours();
   const isMorning = hour < 14;
@@ -29,37 +34,29 @@ export default function Home() {
   useEffect(() => { loadData(); }, []);
 
   const loadData = async () => {
-    const profiles = await base44.entities.UserProfile.filter({});
-    if (profiles.length > 0) {
-      setProfile(profiles[0]);
-      const today = new Date().toISOString().split("T")[0];
-      const [todayCheckIns, recentHabitLogs, recentBodyLogs, recentCheckIns] = await Promise.all([
+    const today = new Date().toISOString().split("T")[0];
+    const [profiles, symptomLogs, regionLogs, checkInsToday, habits, recentCheckIns, doseEvents, injections] =
+      await Promise.all([
+        base44.entities.UserProfile.filter({}),
+        base44.entities.SymptomLog.filter({ log_date: today }),
+        base44.entities.BodyRegionLog.list("-log_date", 300),
         base44.entities.DailyCheckIn.filter({ check_in_date: today }),
         base44.entities.HabitLog.list("-log_date", 200),
-        base44.entities.BodyRegionLog.list("-log_date", 200),
         base44.entities.DailyCheckIn.list("-check_in_date", 50),
+        base44.entities.DoseEvent.filter({ event_date: today }),
+        base44.entities.MedicationLog.list("-injection_date", 50),
       ]);
-      const morningCI = todayCheckIns.find((c) => c.check_in_type === "morning");
-      if (morningCI) { setTodayCheckIn(morningCI); setMorningDone(true); }
-      setHabitLogs(recentHabitLogs);
-      setBodyLogs(recentBodyLogs);
-      setCheckIns(recentCheckIns);
-    }
+
+    setProfile(profiles[0] || null);
+    setSymptomLogsToday(symptomLogs);
+    setRegionLogsToday(regionLogs.filter((l) => l.log_date?.startsWith(today)));
+    setTodayCheckIns(checkInsToday);
+    setHabitLogs(habits);
+    setBodyLogs(regionLogs);
+    setCheckIns(recentCheckIns);
+    setDoseEventsToday(doseEvents);
+    setInjectionsToday(injections.filter((i) => i.injection_date?.startsWith(today)));
     setLoading(false);
-  };
-
-  const handlePainScan = (regionId, value) => setPainScans((prev) => ({ ...prev, [regionId]: value }));
-
-  const submitMorning = async () => {
-    const today = new Date().toISOString().split("T")[0];
-    const scanRegions = Object.entries(painScans).map(([region_id, pain_score]) => ({ region_id, pain_score }));
-    await base44.entities.DailyCheckIn.create({
-      check_in_type: "morning",
-      check_in_date: today,
-      morning_sunlight: sunlight,
-      tissue_scan_regions: scanRegions,
-    });
-    setMorningDone(true);
   };
 
   if (loading) {
@@ -72,8 +69,80 @@ export default function Home() {
 
   if (!profile) return <OnboardingWizard onComplete={loadData} />;
 
-  const bgClass = "";
+  const today = new Date().toISOString().split("T")[0];
   const activeHabits = profile.active_habits || [];
+  const habitsLoggedToday = habitLogs.filter((l) => l.log_date?.startsWith(today));
+  const habitsDoneCount = activeHabits.filter((h) =>
+    habitsLoggedToday.some((l) => l.habit_name === habitName(h))
+  ).length;
+
+  const symptomsDone = symptomLogsToday.length > 0 || regionLogsToday.length > 0;
+  const triggersDone = todayCheckIns.some(
+    (c) => (c.triggers?.length || 0) > 0 || c.trigger_other
+  );
+  const medsDone = doseEventsToday.length > 0 || injectionsToday.length > 0;
+  const habitsDone = activeHabits.length > 0 && habitsDoneCount >= activeHabits.length;
+
+  const morningCheckIn = todayCheckIns.find((c) => c.check_in_type === "morning");
+
+  const tasks = [
+    {
+      key: "symptoms",
+      icon: Activity,
+      title: "Symptoms & pain",
+      detail: "MCAS symptoms, fatigue and your body map",
+      done: symptomsDone,
+      doneLabel: `Logged today${
+        regionLogsToday.length > 0
+          ? ` · ${regionLogsToday.length} region${regionLogsToday.length === 1 ? "" : "s"}`
+          : ""
+      }`,
+      cta: "Log symptoms & pain",
+      action: () => navigate("/body-map"),
+    },
+    {
+      key: "triggers",
+      icon: Zap,
+      title: "Today's triggers",
+      detail: "What you think may have set symptoms off",
+      optional: true,
+      done: triggersDone,
+      doneLabel: "Triggers logged today",
+      cta: "Log today's triggers",
+      action: () => setShowTriggers(true),
+    },
+    {
+      key: "medication",
+      icon: Pill,
+      title: "Medication & treatment",
+      detail: "Injection, HRT or antihistamine changes",
+      optional: true,
+      done: medsDone,
+      doneLabel: "Recorded today",
+      cta: "Open medication",
+      action: () => navigate("/medication"),
+    },
+    {
+      key: "habits",
+      icon: ListChecks,
+      title: "Habits",
+      detail:
+        activeHabits.length > 0
+          ? `${habitsDoneCount} of ${activeHabits.length} logged today`
+          : "Build your daily protocol",
+      optional: activeHabits.length > 0,
+      done: habitsDone,
+      doneLabel:
+        activeHabits.length > 0
+          ? `All ${activeHabits.length} logged today`
+          : "Logged today",
+      cta: activeHabits.length > 0 ? "Log habits" : "Set up habits",
+      action: () => navigate("/habits"),
+    },
+  ];
+
+  const doneCount = tasks.filter((t) => t.done).length;
+  const nextTask = tasks.find((t) => !t.done) || null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -93,105 +162,34 @@ export default function Home() {
           </p>
         </motion.div>
 
-        {!morningDone ? (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="space-y-3">
-
-            {/* Sunlight */}
-            <div className="bg-card rounded-xl p-4 border border-border shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-full bg-tea-green flex items-center justify-center flex-shrink-0">
-                  <Sun className="w-4 h-4 text-pakistani-green" />
-                </div>
-                <div>
-                  <h3 className="text-sm text-pakistani-green" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>Morning Sunlight</h3>
-                  <p className="text-xs text-muted-foreground">Did you get 15+ minutes outside?</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setSunlight(true)}
-                  className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    sunlight === true
-                      ? "bg-tea-green text-pakistani-green border-2 border-pakistani-green"
-                      : "bg-muted text-muted-foreground border-2 border-transparent"
-                  }`}
-                >☀️ Yes</button>
-                <button
-                  onClick={() => setSunlight(false)}
-                  className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    sunlight === false
-                      ? "bg-misty-rose text-pakistani-green border-2 border-pakistani-green"
-                      : "bg-muted text-muted-foreground border-2 border-transparent"
-                  }`}
-                >🌙 No</button>
-              </div>
-            </div>
-
-            {/* Pain Scan — replaces temperature scan */}
-            <div className="bg-card rounded-xl p-4 border border-border shadow-sm">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="text-sm text-pakistani-green" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>Morning Pain Scan</h3>
-                  <p className="text-xs text-muted-foreground">Rate pain in each region (0 = none, 10 = severe)</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-20 opacity-50">
-                  <BodySvgFront regionData={{}} selectedRegion={null} onRegionTap={() => {}} />
-                </div>
-                <div className="flex-1 space-y-4">
-                  {QUICK_SCAN_REGIONS.map((rid) => {
-                    const region = FRONT_REGIONS.find((r) => r.id === rid);
-                    if (!region) return null;
-                    const val = painScans[rid] ?? 0;
-                    const painLabel = val === 0 ? "None" : val <= 3 ? "Mild" : val <= 6 ? "Moderate" : "Severe";
-                    const painColor = val === 0 ? "#aaa" : val <= 3 ? "#003300" : val <= 6 ? "#d97706" : "#FB4002";
-                    return (
-                      <div key={rid}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium">{region.label}</span>
-                          <span className="text-xs font-semibold" style={{ color: painColor }}>
-                            {val} — {painLabel}
-                          </span>
-                        </div>
-                        <Slider
-                          value={[val]}
-                          onValueChange={([v]) => handlePainScan(rid, v)}
-                          min={0} max={10} step={1}
-                          className="[&_[role=slider]]:h-4 [&_[role=slider]]:w-4"
-                        />
-                        <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
-                          <span>0</span><span>5</span><span>10</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <Button
-                onClick={submitMorning}
-                disabled={sunlight === null}
-                className="mx-auto mt-4 h-10 text-sm text-white font-medium flex"
-                style={{ backgroundColor: "#FB4002" }}
-              >
-                Complete Check-In <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-            <DailyBriefing
-              habitLogs={habitLogs}
-              bodyLogs={bodyLogs}
-              checkIns={checkIns}
-              activeHabits={activeHabits}
-              todayCheckIn={todayCheckIn}
-              profile={profile}
-              sunlightLogged={todayCheckIn?.morning_sunlight}
-            />
-          </motion.div>
-        )}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-3"
+        >
+          <TodayProgress done={doneCount} total={tasks.length} />
+          <NextStepCard task={nextTask} onAction={(t) => t.action()} />
+          <TodayChecklist tasks={tasks} onAction={(t) => t.action()} />
+          <SunlightCard existing={morningCheckIn} onSaved={loadData} />
+          <WeeklySummary
+            habitLogs={habitLogs}
+            bodyLogs={bodyLogs}
+            checkIns={checkIns}
+            profile={profile}
+          />
+        </motion.div>
       </div>
+
+      <AnimatePresence>
+        {showTriggers && (
+          <TriggerLogger
+            onClose={() => {
+              setShowTriggers(false);
+              loadData();
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

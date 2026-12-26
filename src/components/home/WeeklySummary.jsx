@@ -1,8 +1,7 @@
-import { Link } from "react-router-dom";
-import { TrendingUp, TrendingDown, Minus, Moon, MapPin, ListChecks } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHabits, todayCheckIn, profile, sunlightLogged }) {
+export default function WeeklySummary({ habitLogs, bodyLogs, checkIns, profile }) {
   const today = new Date().toISOString().split("T")[0];
 
   // --- Habit streak ---
@@ -18,11 +17,6 @@ export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHab
     }
     return count;
   })();
-
-  // --- Today's habits ---
-  const todayCompleted = habitLogs.filter((l) => l.status === "completed" && l.log_date?.split("T")[0] === today).length;
-  const totalHabits = activeHabits.length;
-  const habitPct = totalHabits > 0 ? Math.round((todayCompleted / totalHabits) * 100) : 0;
 
   // --- Pain trend ---
   const avgPain = (logs) => {
@@ -48,60 +42,9 @@ export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHab
 
   return (
     <div className="space-y-4">
-
-      {/* ── 1. ACTION BUTTONS — most prominent, top of page ── */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0 }}>
-        <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Quick Actions</p>
-        <div className="grid grid-cols-3 gap-2">
-          {/* Morning done — static confirmation tile */}
-          <div className="bg-tea-green rounded-xl p-3 flex flex-col justify-between min-h-[80px]">
-            <span className="text-lg">✓</span>
-            <div>
-              <p className="text-xs font-semibold text-pakistani-green leading-tight">Morning</p>
-              <p className="text-[10px] text-pakistani-green/70">{sunlightLogged ? "☀️ Sunlight" : "🌙 No sun"}</p>
-            </div>
-          </div>
-
-          <Link to="/habits" className="bg-shampoo rounded-xl p-3 flex flex-col justify-between min-h-[80px] transition-transform active:scale-95">
-            <Moon className="w-4 h-4 text-pakistani-green" />
-            <div>
-              <p className="text-xs font-semibold text-pakistani-green leading-tight">Evening</p>
-              <p className="text-[10px] text-pakistani-green/70">Log habits</p>
-            </div>
-          </Link>
-
-          <Link to="/body-map" className="bg-misty-rose rounded-xl p-3 flex flex-col justify-between min-h-[80px] transition-transform active:scale-95">
-            <MapPin className="w-4 h-4 text-dynamic-red" />
-            <div>
-              <p className="text-xs font-semibold text-pakistani-green leading-tight">Pain Map</p>
-              <p className="text-[10px] text-muted-foreground">Record pain</p>
-            </div>
-          </Link>
-        </div>
-
-        {/* Habit progress bar — sits under action tiles, connects to Habits page */}
-        {totalHabits > 0 && (
-          <Link to="/habits" className="mt-2 bg-card rounded-xl px-3 py-2.5 border border-border flex items-center gap-3 transition-opacity hover:opacity-80">
-            <ListChecks className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <div className="flex justify-between mb-1">
-                <span className="text-xs font-medium">Today's Habits</span>
-                <span className="text-xs font-semibold" style={{ color: "#FB4002" }}>{todayCompleted}/{totalHabits}</span>
-              </div>
-              <div className="h-1.5 bg-muted rounded-none">
-                <div className="h-1.5 rounded-none transition-all" style={{ width: `${habitPct}%`, backgroundColor: "#FB4002" }} />
-              </div>
-            </div>
-          </Link>
-        )}
-      </motion.div>
-
-      {/* ── 2. INSIGHTS — second priority ── */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">This Week</p>
         <div className="grid grid-cols-3 gap-2">
-
-          {/* Streak */}
           <div className="bg-card rounded-xl p-3 border border-border">
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Streak</p>
             <p className="text-xl font-bold mt-1 leading-none" style={{ color: "#003300", fontFamily: "var(--font-heading)" }}>
@@ -110,7 +53,6 @@ export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHab
             <p className="text-[10px] text-muted-foreground mt-1">days active</p>
           </div>
 
-          {/* Avg Pain */}
           <div className="bg-card rounded-xl p-3 border border-border">
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Avg Pain</p>
             <div className="flex items-end gap-1 mt-1">
@@ -124,7 +66,6 @@ export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHab
             <p className="text-[10px] text-muted-foreground mt-1">vs prior week</p>
           </div>
 
-          {/* Top trigger or sunlight */}
           {topTrigger ? (
             <div className="bg-misty-rose rounded-xl p-3">
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Top Trigger</p>
@@ -133,15 +74,14 @@ export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHab
             </div>
           ) : (
             <div className="bg-tea-green rounded-xl p-3">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Sunlight</p>
-              <p className="text-xl mt-1">{sunlightLogged ? "☀️" : "🌙"}</p>
-              <p className="text-[10px] text-pakistani-green/70 mt-1">{sunlightLogged ? "Logged today" : "Not today"}</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Triggers</p>
+              <p className="text-xs font-semibold text-pakistani-green mt-1 leading-tight">None logged</p>
+              <p className="text-[10px] text-pakistani-green/70 mt-1">last 7 days</p>
             </div>
           )}
         </div>
       </motion.div>
 
-      {/* ── 3. PROFILE — smallest, least prominent ── */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Your Profile</p>
         <div className="bg-card/60 rounded-xl px-3 py-2.5 border border-border/50">
@@ -153,7 +93,6 @@ export default function DailyBriefing({ habitLogs, bodyLogs, checkIns, activeHab
           </div>
         </div>
       </motion.div>
-
     </div>
   );
 }
