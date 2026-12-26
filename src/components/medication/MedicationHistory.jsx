@@ -8,6 +8,7 @@ export default function MedicationHistory({ logs, onReload }) {
   const [sortField, setSortField] = useState("injection_date");
   const [sortDir, setSortDir] = useState(-1);
   const [expanded, setExpanded] = useState(true);
+  const [showAll, setShowAll] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
 
@@ -17,6 +18,8 @@ export default function MedicationHistory({ logs, onReload }) {
     }
     return sortDir * ((a[sortField] || 0) - (b[sortField] || 0));
   });
+
+  const visible = showAll ? sorted : sorted.slice(0, 3);
 
   const toggleSort = (field) => {
     if (sortField === field) {
@@ -88,7 +91,7 @@ export default function MedicationHistory({ logs, onReload }) {
             <span />
           </div>
 
-          {sorted.map((log) =>
+          {visible.map((log) =>
             editingId === log.id ? (
               /* Edit row */
               <div key={log.id} className="px-4 py-3 space-y-3 bg-tea-green/10">
@@ -170,6 +173,17 @@ export default function MedicationHistory({ logs, onReload }) {
                 </div>
               </div>
             )
+          )}
+
+          {sorted.length > 3 && (
+            <div className="px-4 py-3">
+              <button
+                onClick={() => setShowAll((v) => !v)}
+                className="w-full text-xs font-medium text-pakistani-green hover:underline"
+              >
+                {showAll ? "Show less" : `View full history (${sorted.length})`}
+              </button>
+            </div>
           )}
         </div>
       )}

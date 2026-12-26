@@ -6,13 +6,7 @@ import DoseEventForm from "./DoseEventForm";
 import TreatmentHistory from "./TreatmentHistory";
 import { Plus } from "lucide-react";
 
-const TYPES = [
-  { id: "HRT", label: "HRT" },
-  { id: "Antihistamine", label: "Antihistamines" },
-];
-
-export default function TreatmentTracker() {
-  const [type, setType] = useState("HRT");
+export default function TreatmentTracker({ treatmentType = "HRT" }) {
   const [periods, setPeriods] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -64,8 +58,8 @@ export default function TreatmentTracker() {
     await load();
   };
 
-  const typePeriods = periods.filter((p) => p.treatment_type === type);
-  const typeEvents = events.filter((e) => e.treatment_type === type);
+  const typePeriods = periods.filter((p) => p.treatment_type === treatmentType);
+  const typeEvents = events.filter((e) => e.treatment_type === treatmentType);
 
   if (loading) {
     return (
@@ -77,29 +71,12 @@ export default function TreatmentTracker() {
 
   return (
     <div className="space-y-3">
-      <div className="flex bg-muted rounded-xl p-1 gap-1">
-        {TYPES.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => {
-              setType(t.id);
-              closeForms();
-            }}
-            className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-              type === t.id ? "bg-card shadow text-foreground" : "text-muted-foreground"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
           Treatment details
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          {type === "HRT"
+          {treatmentType === "HRT"
             ? "Record your HRT as a treatment period plus any dose changes. There is no product catalogue — enter your own names and doses."
             : "Your regimen, dose changes and dates — not a daily check-in. Record H1 and H2 antihistamine use as treatment periods plus dose changes."}
         </p>
@@ -107,7 +84,7 @@ export default function TreatmentTracker() {
 
       {mode === "period" && (
         <TreatmentPeriodForm
-          treatmentType={type}
+          treatmentType={treatmentType}
           initial={editingPeriod}
           onSave={savePeriod}
           onCancel={closeForms}
@@ -116,7 +93,7 @@ export default function TreatmentTracker() {
 
       {mode === "event" && (
         <DoseEventForm
-          treatmentType={type}
+          treatmentType={treatmentType}
           initial={editingEvent}
           onSave={saveEvent}
           onCancel={closeForms}
@@ -159,7 +136,7 @@ export default function TreatmentTracker() {
 
       {typePeriods.length === 0 && typeEvents.length === 0 && !mode && (
         <p className="text-xs text-muted-foreground text-center py-3">
-          Nothing recorded yet for {type === "HRT" ? "HRT" : "antihistamines"}.
+          Nothing recorded yet for {treatmentType === "HRT" ? "HRT" : "antihistamines"}.
         </p>
       )}
     </div>

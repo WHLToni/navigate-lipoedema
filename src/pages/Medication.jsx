@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, AlertTriangle, Syringe, Calendar, Clock } from "lucide-react";
+import { Plus, AlertTriangle, Syringe, Calendar, Clock, ChevronRight, Pill, Droplets } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import MedicationHistory from "../components/medication/MedicationHistory";
 import InjectionSiteSelector from "../components/medication/InjectionSiteSelector";
-import TreatmentTracker from "../components/treatment/TreatmentTracker";
 
 export default function Medication() {
   const [logs, setLogs] = useState([]);
@@ -187,20 +187,51 @@ export default function Medication() {
         <MedicationHistory logs={logs} onReload={loadLogs} />
       </div>
 
-      {/* HRT & antihistamine tracking */}
+      {/* Other treatments */}
       <div className="px-5 mt-8">
         <h2
           className="text-lg mb-1"
           style={{ fontFamily: "var(--font-heading)", fontWeight: 800, color: "#003300" }}
         >
-          HRT &amp; Antihistamines
+          Other Treatments
         </h2>
         <p className="text-xs text-muted-foreground mb-3">
-          Record treatment periods and dose changes. This is your own record, not dosage advice.
+          Treatment periods and dose changes. Your own record, not dosage advice.
         </p>
-        <TreatmentTracker />
+        <div className="space-y-2">
+          <TreatmentLink
+            to="/hrt"
+            icon={Pill}
+            title="HRT"
+            sub="Hormone therapy periods and dose changes"
+          />
+          <TreatmentLink
+            to="/antihistamines"
+            icon={Droplets}
+            title="Antihistamines"
+            sub="H1 and H2 regimens, doses and dates"
+          />
+        </div>
       </div>
     </div>
+  );
+}
+
+function TreatmentLink({ to, icon: Icon, title, sub }) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-3 p-4 rounded-2xl border border-border bg-card transition-colors hover:bg-muted"
+    >
+      <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
+        <Icon className="w-4 h-4 text-pakistani-green" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-pakistani-green">{title}</p>
+        <p className="text-xs text-muted-foreground">{sub}</p>
+      </div>
+      <ChevronRight className="w-4 h-4 text-muted-foreground" />
+    </Link>
   );
 }
 
