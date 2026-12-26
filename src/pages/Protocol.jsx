@@ -8,6 +8,9 @@ import HabitLibrarySheet from "@/components/habits/HabitLibrarySheet";
 import TriggerLogger from "@/components/habits/TriggerLogger";
 import ProtocolItemCard from "@/components/protocol/ProtocolItemCard";
 import SessionSection from "@/components/protocol/SessionSection";
+import ExperimentReviewCard from "@/components/protocol/ExperimentReviewCard";
+import ExperimentReviewSheet from "@/components/protocol/ExperimentReviewSheet";
+import { startDate, dayOfExperiment, isDueForReview, buildReview } from "@/lib/experiments";
 
 const TIME_SLOT_CONFIG = {
   morning: { label: "Morning", emoji: "☀️", bg: "bg-tea-green/40" },
@@ -23,9 +26,12 @@ export default function Protocol() {
   const [profile, setProfile] = useState(null);
   const [todayLogs, setTodayLogs] = useState([]);
   const [allLogs, setAllLogs] = useState([]);
+  const [symptomLogs, setSymptomLogs] = useState([]);
+  const [regionLogs, setRegionLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showLibrary, setShowLibrary] = useState(false);
   const [showTriggers, setShowTriggers] = useState(false);
+  const [reviewing, setReviewing] = useState(null);
 
   const today = new Date().toISOString().split("T")[0];
   const dayOfWeek = new Date().getDay();
@@ -37,11 +43,17 @@ export default function Protocol() {
   }, []);
 
   const loadData = async () => {
-    const profiles = await base44.entities.UserProfile.filter({});
+    const [profiles, logs, symptoms, regions] = await Promise.all([
+      base44.entities.UserProfile.filter({}),
+      base44.entities.HabitLog.filter({}),
+      base44.entities.SymptomLog.filter({}),
+      base44.entities.BodyRegionLog.filter({}),
+    ]);
     if (profiles.length > 0) setProfile(profiles[0]);
-    const logs = await base44.entities.HabitLog.filter({});
     setAllLogs(logs);
     setTodayLogs(logs.filter((l) => l.log_date?.startsWith(today)));
+    setSymptomLogs(symptoms);
+    setRegionLogs(regions);
     setLoading(false);
   };
 
@@ -57,12 +69,6 @@ export default function Protocol() {
     setAllLogs((prev) => [...prev, entry]);
   };
 
-  const getDayOfExperiment = (itemName) => {
-    const completed = allLogs.filter((l) => l.habit_name === itemName && l.status === "completed");
-    const uniqueDays = new Set(completed.map((l) => l.log_date?.split("T")[0]));
-    return Math.min(uniqueDays.size + 1, 30);
-  };
-
   const isCompletedThisWeek = (itemName) => {
     const startOfWeek = new Date();
     startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
@@ -75,12 +81,58 @@ export default function Protocol() {
     );
   };
 
-  const handleSaveProtocol = async (items) => {
-    if (profile) {
-      await base44.entities.UserProfile.update(profile.id, { active_habits: items });
-      setProfile((prev) => ({ ...prev, active_habits: items }));
-    }
+  const saveItems = async (next) => {
+    await base44.entities.UserProfile.update(profile.id, { active_habits: next });
+    setProfile((prev) => ({ ...prev, active_habits: next }));
+  };
+
+  const handleSaveProtocol = async (selected) => {
+    if (!profile) return;
+    const existing = {};
+    items.forEach((h) => {
+      existing[h.name] = h;
+    });
+    const merged = selected.map((h) => {
+      const prev = existing[h.name];
+      return {
+        ...h,
+        started_date: prev ? startDate(prev, allLogs, profile) : today,
+        experiment_status: prev?.experiment_status || "testing",
+      };
+    });
+    await saveItems(merged);
     setShowLibrary(false);
+  };
+
+  const keepExperiment = async (item) => {
+    await saveItems(
+      items.map((h) =>
+        h.name === item.name
+          ? {
+              ...h,
+              started_date: startDate(h, allLogs, profile),
+              experiment_status: "kept",
+            }
+          : h
+      )
+    );
+    setReviewing(null);
+  };
+
+  const stopExperiment = async (item) => {
+    await saveItems(items.filter((h) => h.name !== item.name));
+    setReviewing(null);
+  };
+
+  const continueExperiment = async (item) => {
+    await saveItems(
+      items.map((h) =>
+        h.name === item.name
+          ? { ...h, started_date: today, experiment_status: "testing" }
+          : h
+      )
+    );
+    setReviewing(null);
   };
 
   if (loading) {
@@ -95,6 +147,30 @@ export default function Protocol() {
   }
 
   const items = (profile?.active_habits || []).map(normalizeItem);
+  const dueItems = items
+    .filter((h) => isDueForReview(h, allLogs, profile))
+    .map((item) => ({
+      item,
+      review: buildReview(
+        item,
+        startDate(item, allLogs, profile),
+        allLogs,
+        symptomLogs,
+        regionLogs
+      ),
+    }));
+  const reviewingData = reviewing
+    ? {
+        item: reviewing,
+        review: buildReview(
+          reviewing,
+          startDate(reviewing, allLogs, profile),
+          allLogs,
+          symptomLogs,
+          regionLogs
+        ),
+      }
+    : null;
   const loggedToday = todayLogs.map((l) => l.habit_name);
   const grouped = SLOT_ORDER.reduce((acc, slot) => {
     acc[slot] = items.filter((h) => (h.time_slot || "anytime") === slot);
@@ -137,6 +213,8 @@ export default function Protocol() {
       </div>
 
       <div className="max-w-xl mx-auto">
+        <ExperimentReviewCard dueItems={dueItems} onReview={setReviewing} />
+
         {items.length > 0 && (
           <div className="px-5 mb-5">
             <div className="flex gap-3">
@@ -224,7 +302,8 @@ export default function Protocol() {
                       isWeekly={isWeekly}
                       isDoneThisWeek={isDoneThisWeek}
                       isDoneToday={isDoneToday}
-                      day={getDayOfExperiment(habit.name)}
+                      day={dayOfExperiment(startDate(habit, allLogs, profile))}
+                      kept={habit.experiment_status === "kept"}
                       onComplete={() => logItem(habit.name, "completed")}
                       onSkip={() => logItem(habit.name, "skipped")}
                     />
@@ -295,6 +374,19 @@ export default function Protocol() {
 
       <AnimatePresence>
         {showTriggers && <TriggerLogger onClose={() => setShowTriggers(false)} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {reviewingData && (
+          <ExperimentReviewSheet
+            item={reviewingData.item}
+            review={reviewingData.review}
+            onKeep={() => keepExperiment(reviewingData.item)}
+            onStop={() => stopExperiment(reviewingData.item)}
+            onContinue={() => continueExperiment(reviewingData.item)}
+            onClose={() => setReviewing(null)}
+          />
+        )}
       </AnimatePresence>
     </div>
   );

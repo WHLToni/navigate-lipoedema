@@ -12,10 +12,11 @@ export default function ProtocolItemCard({
   isDoneThisWeek,
   isDoneToday,
   day,
+  kept,
   onComplete,
   onSkip,
 }) {
-  const pct = Math.round((day / 30) * 100);
+  const pct = Math.min(100, Math.round((day / 30) * 100));
   const showActions = !isDoneToday && !(isWeekly && isDoneThisWeek);
 
   return (
@@ -74,20 +75,26 @@ export default function ProtocolItemCard({
         )}
       </div>
 
-      <div>
-        <div className="flex justify-between text-xs mb-1">
-          <span className="text-muted-foreground">30-day experiment</span>
-          <span className="font-medium" style={{ color: "#FB4002" }}>
-            Day {day} of 30
-          </span>
+      {kept ? (
+        <div className="flex items-center gap-1.5 text-xs" style={{ color: "#003300" }}>
+          <Check className="w-3.5 h-3.5" /> Kept after a 30-day experiment
         </div>
-        <div className="h-1.5 rounded-none bg-white/60">
-          <div
-            className="h-1.5 rounded-none transition-all"
-            style={{ width: `${pct}%`, backgroundColor: "#FB4002" }}
-          />
+      ) : (
+        <div>
+          <div className="flex justify-between text-xs mb-1">
+            <span className="text-muted-foreground">30-day experiment</span>
+            <span className="font-medium" style={{ color: "#FB4002" }}>
+              {day > 30 ? "Review due" : `Day ${day} of 30`}
+            </span>
+          </div>
+          <div className="h-1.5 rounded-none bg-white/60">
+            <div
+              className="h-1.5 rounded-none transition-all"
+              style={{ width: `${pct}%`, backgroundColor: "#FB4002" }}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </motion.div>
   );
 }
