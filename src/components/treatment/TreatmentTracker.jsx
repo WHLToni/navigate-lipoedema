@@ -94,11 +94,16 @@ export default function TreatmentTracker() {
         ))}
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {type === "HRT"
-          ? "Record your HRT as a treatment period plus any dose changes. There is no product catalogue — enter your own names and doses."
-          : "Record H1 and H2 antihistamine use as treatment periods plus dose changes."}
-      </p>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
+          Treatment details
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">
+          {type === "HRT"
+            ? "Record your HRT as a treatment period plus any dose changes. There is no product catalogue — enter your own names and doses."
+            : "Your regimen, dose changes and dates — not a daily check-in. Record H1 and H2 antihistamine use as treatment periods plus dose changes."}
+        </p>
+      </div>
 
       {mode === "period" && (
         <TreatmentPeriodForm

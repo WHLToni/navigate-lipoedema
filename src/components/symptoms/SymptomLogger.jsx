@@ -215,7 +215,7 @@ export default function SymptomLogger({ onSaved }) {
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">Antihistamines today</p>
+          <p className="text-sm font-medium">Antihistamines — taken today</p>
           <label className="flex items-center gap-3 p-3 rounded-lg border border-border">
             <Checkbox checked={h1} onCheckedChange={(c) => setH1(!!c)} />
             <span className="text-sm">H1 antihistamine taken</span>
