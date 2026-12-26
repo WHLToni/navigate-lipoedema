@@ -14,15 +14,18 @@ export default function WeeklyCheckInForm({ initial, onSave, onCancel }) {
 
   const handleSave = async () => {
     setSaving(true);
-    await onSave({
-      week_start: initial?.week_start || weekStartKey(),
-      symptom_burden: burden,
-      daily_impact: impact,
-      tissue_change: tissueChange || null,
-      treatment_notes: treatmentNotes || null,
-      notes: notes || null,
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        week_start: initial?.week_start || weekStartKey(),
+        symptom_burden: burden,
+        daily_impact: impact,
+        tissue_change: tissueChange || null,
+        treatment_notes: treatmentNotes || null,
+        notes: notes || null,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

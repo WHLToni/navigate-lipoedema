@@ -28,18 +28,21 @@ export default function DoseEventForm({ treatmentType, initial, periods = [], on
   const handleSave = async () => {
     if (!name.trim() || !date) return;
     setSaving(true);
-    await onSave({
-      event_date: date,
-      treatment_type: treatmentType,
-      medication_name: name.trim(),
-      hormone: treatmentType === "HRT" ? selected?.hormone || null : null,
-      dose: dose ? Number(dose) : null,
-      unit: unit || selected?.unit || null,
-      route: selected?.route || null,
-      change_type: changeType,
-      notes: notes || null,
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        event_date: date,
+        treatment_type: treatmentType,
+        medication_name: name.trim(),
+        hormone: treatmentType === "HRT" ? selected?.hormone || null : null,
+        dose: dose ? Number(dose) : null,
+        unit: unit || selected?.unit || null,
+        route: selected?.route || null,
+        change_type: changeType,
+        notes: notes || null,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

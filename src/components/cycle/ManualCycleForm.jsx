@@ -13,11 +13,14 @@ export default function ManualCycleForm({ initial, onSave, onCancel }) {
 
   const handleSave = async () => {
     setSaving(true);
-    await onSave({
-      cycle_day: day ? Number(day) : null,
-      phase: phase || null,
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        cycle_day: day ? Number(day) : null,
+        phase: phase || null,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

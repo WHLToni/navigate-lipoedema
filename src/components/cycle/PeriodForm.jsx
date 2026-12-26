@@ -13,12 +13,15 @@ export default function PeriodForm({ initial, onSave, onCancel }) {
   const handleSave = async () => {
     if (!start) return;
     setSaving(true);
-    await onSave({
-      period_start: start,
-      period_end: end || null,
-      notes: notes || null,
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        period_start: start,
+        period_end: end || null,
+        notes: notes || null,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

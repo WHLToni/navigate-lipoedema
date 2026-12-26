@@ -67,13 +67,16 @@ export default function Settings() {
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.entities.UserProfile.update(profile.id, {
-      ...form,
-      age: form.age ? Number(form.age) : null,
-    });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    try {
+      await base44.entities.UserProfile.update(profile.id, {
+        ...form,
+        age: form.age ? Number(form.age) : null,
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleReset = async () => {

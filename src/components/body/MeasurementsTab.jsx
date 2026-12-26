@@ -82,17 +82,20 @@ export default function MeasurementsTab({ onSaved }) {
 
   const handleSave = async () => {
     setSaving(true);
-    const data = { ...form, log_date: today };
-    if (existingId) {
-      await base44.entities.MeasurementLog.update(existingId, data);
-    } else {
-      const created = await base44.entities.MeasurementLog.create(data);
-      setExistingId(created.id);
+    try {
+      const data = { ...form, log_date: today };
+      if (existingId) {
+        await base44.entities.MeasurementLog.update(existingId, data);
+      } else {
+        const created = await base44.entities.MeasurementLog.create(data);
+        setExistingId(created.id);
+      }
+      setSaved(true);
+      if (onSaved) onSaved();
+      loadData();
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    setSaved(true);
-    if (onSaved) onSaved();
-    loadData();
   };
 
   // Get last entry for comparison hint

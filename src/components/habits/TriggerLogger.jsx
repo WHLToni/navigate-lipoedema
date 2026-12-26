@@ -33,15 +33,18 @@ export default function TriggerLogger({ onClose }) {
 
   const handleSave = async () => {
     setSaving(true);
-    const today = new Date().toISOString().split("T")[0];
-    await base44.entities.DailyCheckIn.create({
-      check_in_type: "evening",
-      check_in_date: today,
-      triggers: selected,
-      trigger_other: otherText || undefined,
-    });
-    setSaving(false);
-    onClose();
+    try {
+      const today = new Date().toISOString().split("T")[0];
+      await base44.entities.DailyCheckIn.create({
+        check_in_type: "evening",
+        check_in_date: today,
+        triggers: selected,
+        trigger_other: otherText || undefined,
+      });
+      onClose();
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

@@ -109,6 +109,23 @@
               "evening",
               "anytime"
             ]
+          },
+          "started_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Experiment Start"
+          },
+          "experiment_status": {
+            "type": "string",
+            "title": "Experiment Status",
+            "enum": [
+              "testing",
+              "kept"
+            ],
+            "enumColors": [
+              "yellow",
+              "green"
+            ]
           }
         }
       }
@@ -116,5 +133,46 @@
   },
   "required": [
     "display_name"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }

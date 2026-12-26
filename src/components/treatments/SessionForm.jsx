@@ -17,14 +17,17 @@ export default function SessionForm({ names = [], initial, onSave, onCancel }) {
   const handleSave = async () => {
     if (!name.trim() || !date) return;
     setSaving(true);
-    await onSave({
-      treatment_name: name.trim(),
-      session_date: date,
-      duration_minutes: duration ? Number(duration) : null,
-      experience: experience || null,
-      notes: notes || null,
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        treatment_name: name.trim(),
+        session_date: date,
+        duration_minutes: duration ? Number(duration) : null,
+        experience: experience || null,
+        notes: notes || null,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

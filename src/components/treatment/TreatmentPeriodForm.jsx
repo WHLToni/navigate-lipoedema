@@ -23,18 +23,21 @@ export default function TreatmentPeriodForm({ treatmentType, initial, onSave, on
   const handleSave = async () => {
     if (!name.trim() || !start) return;
     setSaving(true);
-    await onSave({
-      treatment_type: treatmentType,
-      name: name.trim(),
-      hormone: treatmentType === "HRT" ? hormone || null : null,
-      dose: dose ? Number(dose) : null,
-      unit: unit || null,
-      route: route || null,
-      start_date: start,
-      end_date: end || null,
-      notes: notes || null,
-    });
-    setSaving(false);
+    try {
+      await onSave({
+        treatment_type: treatmentType,
+        name: name.trim(),
+        hormone: treatmentType === "HRT" ? hormone || null : null,
+        dose: dose ? Number(dose) : null,
+        unit: unit || null,
+        route: route || null,
+        start_date: start,
+        end_date: end || null,
+        notes: notes || null,
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

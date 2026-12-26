@@ -8,18 +8,21 @@ export default function SunlightCard({ existing, onSaved }) {
 
   const save = async (value) => {
     setSaving(true);
-    if (existing) {
-      await base44.entities.DailyCheckIn.update(existing.id, { morning_sunlight: value });
-    } else {
-      const today = new Date().toISOString().split("T")[0];
-      await base44.entities.DailyCheckIn.create({
-        check_in_type: "morning",
-        check_in_date: today,
-        morning_sunlight: value,
-      });
+    try {
+      if (existing) {
+        await base44.entities.DailyCheckIn.update(existing.id, { morning_sunlight: value });
+      } else {
+        const today = new Date().toISOString().split("T")[0];
+        await base44.entities.DailyCheckIn.create({
+          check_in_type: "morning",
+          check_in_date: today,
+          morning_sunlight: value,
+        });
+      }
+      onSaved();
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    onSaved();
   };
 
   return (
