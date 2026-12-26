@@ -14,8 +14,14 @@ const CADENCE_OPTIONS = [
   { value: "weekly", label: "Weekly", desc: "A few times per week" },
 ];
 
+const SUGGESTED_SLOT = (habitName) => {
+  if (/morning|estrogen/i.test(habitName)) return "morning";
+  if (/evening|progesterone/i.test(habitName)) return "evening";
+  return "anytime";
+};
+
 export default function HabitConfigModal({ habitName, existing, onConfirm, onCancel }) {
-  const [timeSlot, setTimeSlot] = useState(existing?.time_slot || "anytime");
+  const [timeSlot, setTimeSlot] = useState(existing?.time_slot || SUGGESTED_SLOT(habitName));
   const [cadence, setCadence] = useState(existing?.cadence || "daily");
 
   return (

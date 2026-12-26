@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Dumbbell, Salad, Sun, FlaskConical, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeft, Dumbbell, Salad, Sun, FlaskConical, Pill, Info, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import HabitConfigModal from "./HabitConfigModal";
 
@@ -32,6 +32,14 @@ const HABIT_LIBRARY = {
     "L-Arginine",
     "Magnesium",
   ],
+  Medication: [
+    "H1 Antihistamine — Morning",
+    "H1 Antihistamine — Evening",
+    "H2 Antihistamine — Morning",
+    "H2 Antihistamine — Evening",
+    "Hormone Therapy — Estrogen",
+    "Hormone Therapy — Progesterone",
+  ],
 };
 
 const CATEGORY_ICONS = {
@@ -39,6 +47,7 @@ const CATEGORY_ICONS = {
   Metabolic: Salad,
   "Circadian / Environmental": Sun,
   Supplements: FlaskConical,
+  Medication: Pill,
 };
 
 const CATEGORY_COLORS = {
@@ -46,6 +55,7 @@ const CATEGORY_COLORS = {
   Metabolic: "#FFE5E6",
   "Circadian / Environmental": "#CCFFCC",
   Supplements: "#FFE5E6",
+  Medication: "#FFCCFF",
 };
 
 const HABIT_WHY = {
@@ -68,6 +78,12 @@ const HABIT_WHY = {
   "Butcher's Broom": "Increases venous tone and helps reduce the permeability of the vascular system.",
   "L-Arginine": "Supports nitric oxide production to help reduce leakiness of vessels and improve lymphatic pumping.",
   "Magnesium": "Assists in reducing muscle tension and supporting cellular pumps that regulate fluid balance.",
+  "H1 Antihistamine — Morning": "Blocks H1 histamine receptors, which is the usual first step in calming mast-cell driven swelling, flushing and itching during the day.",
+  "H1 Antihistamine — Evening": "An evening H1 dose keeps histamine blocked overnight, when many people notice itching, flushing or restless sleep.",
+  "H2 Antihistamine — Morning": "Targets H2 receptors in the gut, often paired with an H1 antihistamine for histamine-related stomach symptoms.",
+  "H2 Antihistamine — Evening": "An evening H2 dose covers overnight reflux and gut symptoms linked to histamine release.",
+  "Hormone Therapy — Estrogen": "Estrogen is often taken in the morning. Responses vary — some notice improvement, others report worsening lipoedema — so tracking shows your own pattern.",
+  "Hormone Therapy — Progesterone": "Progesterone is often taken in the evening, though timing depends on your doctor's advice. Record it to see how it lines up with your symptoms.",
 };
 
 const TIME_SLOT_EMOJI = { morning: "☀️", evening: "🌙", anytime: "🕐" };
