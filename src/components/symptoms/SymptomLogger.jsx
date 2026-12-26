@@ -23,6 +23,8 @@ export default function SymptomLogger({ onSaved }) {
   const [custom, setCustom] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const load = async () => {
     const all = await base44.entities.SymptomLog.list("-log_date", 100);
@@ -86,16 +88,33 @@ export default function SymptomLogger({ onSaved }) {
       antihistamine_h2: h2,
       notes: notes || null,
     };
-    if (editingId) {
-      await base44.entities.SymptomLog.update(editingId, payload);
-    } else {
-      const created = await base44.entities.SymptomLog.create(payload);
-      setEditingId(created.id);
+    setSaving(true);
+    setError("");
+    try {
+      let id = editingId;
+      if (id) {
+        try {
+          await base44.entities.SymptomLog.update(id, payload);
+        } catch {
+          // The log we were updating is gone — save it as a new entry instead.
+          const created = await base44.entities.SymptomLog.create(payload);
+          id = created.id;
+          setEditingId(id);
+        }
+      } else {
+        const created = await base44.entities.SymptomLog.create(payload);
+        id = created.id;
+        setEditingId(id);
+      }
+      await load();
+      setSaved(true);
+      if (onSaved) onSaved();
+      setTimeout(() => setSaved(false), 2000);
+    } catch {
+      setError("Couldn't save your log. Please try again.");
+    } finally {
+      setSaving(false);
     }
-    await load();
-    setSaved(true);
-    if (onSaved) onSaved();
-    setTimeout(() => setSaved(false), 2000);
   };
 
   const handleDelete = async (log) => {
@@ -238,11 +257,24 @@ export default function SymptomLogger({ onSaved }) {
 
         <Button
           onClick={handleSave}
+          disabled={saving}
           className="w-full h-12 text-white font-medium rounded-none"
-          style={{ backgroundColor: saved ? "#888" : "#FB4002" }}
+          style={{ backgroundColor: saved || saving ? "#888" : "#FB4002" }}
         >
-          {saved ? "Saved ✓" : editingId ? "Update Symptom Log" : "Save Symptom Log"}
+          {saving
+            ? "Saving..."
+            : saved
+            ? "Saved ✓"
+            : editingId
+            ? "Update Symptom Log"
+            : "Save Symptom Log"}
         </Button>
+
+        {error && (
+          <p className="text-xs text-center" style={{ color: "#FB4002" }}>
+            {error}
+          </p>
+        )}
       </div>
 
       <SymptomHistory logs={logs} onEdit={handleEditFromHistory} onDelete={handleDelete} />
