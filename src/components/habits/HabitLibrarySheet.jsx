@@ -14,6 +14,7 @@ const HABIT_LIBRARY = {
     "Compression (Garments/Boots)",
     "MLD Therapy",
     "Swimming/Ocean",
+    "Weight Lifting",
   ],
   "Clinic Treatments": [
     "Compression Bandaging",
@@ -76,6 +77,7 @@ const HABIT_WHY = {
   "Compression (Garments/Boots)": "Provides counter-pressure to reduce capillary leakiness and assist the muscle pump in moving fluid upward.",
   "MLD Therapy": "Manually reroutes lymphatic fluid around congested areas to functional nodes, reducing tissue pressure.",
   "Swimming/Ocean": "Utilizes natural hydrostatic pressure to provide gentle, full-body compression supporting lymphatic return.",
+  "Weight Lifting": "Muscle contractions act as a pump for the lymphatic system, and building strength supports joints and mobility without relying on heavy loading.",
   "Compression Bandaging": "Short-stretch bandaging applies firmer, layered pressure than garments, often used before a garment refit or during a flare.",
   "Pneumatic Compression Pump": "Sequenced air chambers mimic the muscle pump and lymphangion contractions to move fluid proximally.",
   "Ultrasound Cavitation": "Focused ultrasound is used in some clinics on fibrotic, nodular tissue. Evidence is still limited, so record your own response.",
