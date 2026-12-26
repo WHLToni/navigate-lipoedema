@@ -196,7 +196,7 @@ export default function HabitLibrarySheet({ activeHabits, onSave, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-background z-50 overflow-y-auto">
+    <div className="fixed inset-0 bg-background z-[70] overflow-y-auto">
       {/* Sticky header */}
       <div className="sticky top-0 bg-background z-20 border-b border-border">
         <div className="flex items-center gap-3 px-5 pt-10 pb-4">
