@@ -1,22 +1,29 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import SelectField from "./SelectField";
 
-const HORMONES = ["Estrogen", "Progesterone", "DHEA", "Testosterone", "Combination", "Other"];
 const UNITS = ["mg", "mcg", "g", "ml", "patch", "pump", "tablet", "drop"];
-const ROUTES = ["Oral", "Transdermal", "Subcutaneous", "Intramuscular", "Vaginal", "Topical", "Other"];
-const CHANGES = ["Started", "Dose change", "Stopped", "Ongoing"];
+const CHANGES = ["Dose change", "Started", "Stopped", "Ongoing"];
 
-export default function DoseEventForm({ treatmentType, initial, onSave, onCancel }) {
+export default function DoseEventForm({ treatmentType, initial, periods = [], onSave, onCancel }) {
+  const [name, setName] = useState(initial?.medication_name || periods[0]?.name || "");
   const [date, setDate] = useState(initial?.event_date || new Date().toISOString().split("T")[0]);
-  const [name, setName] = useState(initial?.medication_name || "");
-  const [hormone, setHormone] = useState(initial?.hormone || "");
+  const [changeType, setChangeType] = useState(initial?.change_type || "Dose change");
   const [dose, setDose] = useState(initial?.dose != null ? String(initial.dose) : "");
-  const [unit, setUnit] = useState(initial?.unit || (treatmentType === "HRT" ? "patch" : "mg"));
-  const [route, setRoute] = useState(initial?.route || "");
-  const [changeType, setChangeType] = useState(initial?.change_type || "Started");
+  const [unit, setUnit] = useState(initial?.unit || periods[0]?.unit || "");
   const [notes, setNotes] = useState(initial?.notes || "");
   const [saving, setSaving] = useState(false);
+
+  const selected = periods.find((p) => p.name === name);
+  const hasPeriods = periods.length > 0;
+
+  const pickTreatment = (value) => {
+    setName(value);
+    const period = periods.find((p) => p.name === value);
+    if (period?.unit) setUnit(period.unit);
+    if (period?.dose != null) setDose(String(period.dose));
+  };
 
   const handleSave = async () => {
     if (!name.trim() || !date) return;
@@ -25,59 +32,74 @@ export default function DoseEventForm({ treatmentType, initial, onSave, onCancel
       event_date: date,
       treatment_type: treatmentType,
       medication_name: name.trim(),
-      hormone: treatmentType === "HRT" ? hormone || null : null,
+      hormone: treatmentType === "HRT" ? selected?.hormone || null : null,
       dose: dose ? Number(dose) : null,
-      unit: unit || null,
-      route: route || null,
+      unit: unit || selected?.unit || null,
+      route: selected?.route || null,
       change_type: changeType,
       notes: notes || null,
     });
     setSaving(false);
   };
 
-  const selectClass =
-    "w-full h-9 rounded-md border border-input bg-transparent px-2 text-sm focus:outline-none";
-
   return (
     <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">Date</label>
-        <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1" />
-      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Log a change to a treatment you already added. Product, hormone and route carry over.
+      </p>
 
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">
-          {treatmentType === "HRT" ? "Hormone / product" : "Medication"}
-        </label>
-        <Input
+      {hasPeriods ? (
+        <SelectField
+          label="Treatment"
           value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={treatmentType === "HRT" ? "e.g. Estradiol gel" : "e.g. Fexofenadine"}
-          className="mt-1"
+          onChange={pickTreatment}
+          options={periods.map((p) => p.name)}
+          placeholder="Select a treatment"
+          allowEmpty={false}
+        />
+      ) : (
+        <div>
+          <label className="text-xs font-medium text-muted-foreground">Treatment / product</label>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={treatmentType === "HRT" ? "e.g. Estradiol patch" : "e.g. Fexofenadine"}
+            className="mt-1"
+          />
+        </div>
+      )}
+
+      {selected && (
+        <p className="text-[10px] text-muted-foreground bg-muted/60 rounded-lg px-3 py-2">
+          {[
+            selected.hormone,
+            selected.dose != null ? `currently ${selected.dose} ${selected.unit || ""}` : null,
+            selected.route,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "No dose details recorded for this treatment"}
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="text-xs font-medium text-muted-foreground">Date</label>
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1" />
+        </div>
+        <SelectField
+          label="Change"
+          value={changeType}
+          onChange={setChangeType}
+          options={CHANGES}
+          allowEmpty={false}
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {treatmentType === "HRT" && (
-          <div className="col-span-2">
-            <label className="text-xs font-medium text-muted-foreground">Hormone (optional)</label>
-            <select
-              value={hormone}
-              onChange={(e) => setHormone(e.target.value)}
-              className={`${selectClass} mt-1`}
-            >
-              <option value="">Not specified</option>
-              {HORMONES.map((h) => (
-                <option key={h} value={h}>
-                  {h}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Dose</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            {changeType === "Stopped" ? "Last dose (optional)" : "New dose (optional)"}
+          </label>
           <Input
             type="number"
             step="0.01"
@@ -88,42 +110,7 @@ export default function DoseEventForm({ treatmentType, initial, onSave, onCancel
             className="mt-1"
           />
         </div>
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Unit</label>
-          <select value={unit} onChange={(e) => setUnit(e.target.value)} className={`${selectClass} mt-1`}>
-            {UNITS.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Route</label>
-          <select value={route} onChange={(e) => setRoute(e.target.value)} className={`${selectClass} mt-1`}>
-            <option value="">Not specified</option>
-            {ROUTES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="text-xs font-medium text-muted-foreground">Change</label>
-          <select
-            value={changeType}
-            onChange={(e) => setChangeType(e.target.value)}
-            className={`${selectClass} mt-1`}
-          >
-            {CHANGES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField label="Unit" value={unit} onChange={setUnit} options={UNITS} allowEmpty={false} />
       </div>
 
       <div>
@@ -146,7 +133,7 @@ export default function DoseEventForm({ treatmentType, initial, onSave, onCancel
           className="flex-1 h-11 text-white rounded-none"
           style={{ backgroundColor: "#FB4002" }}
         >
-          {saving ? "Saving…" : "Save Dose Event"}
+          {saving ? "Saving…" : "Save change"}
         </Button>
       </div>
     </div>

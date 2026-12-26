@@ -68,9 +68,14 @@ export default function TreatmentHistory({ periods, events, onEditPeriod, onDele
                 <Row
                   key={p.id}
                   title={p.name}
-                  subtitle={`${fmt(p.start_date)} → ${p.end_date ? fmt(p.end_date) : "ongoing"}${
-                    p.hormone ? ` · ${p.hormone}` : ""
-                  }`}
+                  subtitle={[
+                    `${fmt(p.start_date)} → ${p.end_date ? fmt(p.end_date) : "ongoing"}`,
+                    p.hormone,
+                    p.dose != null ? `${p.dose} ${p.unit || ""}`.trim() : null,
+                    p.route,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                   badge={p.end_date ? "Finished" : "Active"}
                   badgeClass={p.end_date ? "bg-muted text-muted-foreground" : "bg-tea-green text-pakistani-green"}
                   onEdit={() => onEditPeriod(p)}

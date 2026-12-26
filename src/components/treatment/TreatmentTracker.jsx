@@ -77,8 +77,8 @@ export default function TreatmentTracker({ treatmentType = "HRT" }) {
         </p>
         <p className="text-xs text-muted-foreground mt-1">
           {treatmentType === "HRT"
-            ? "Record your HRT as a treatment period plus any dose changes. There is no product catalogue — enter your own names and doses."
-            : "Your regimen, dose changes and dates — not a daily check-in. Record H1 and H2 antihistamine use as treatment periods plus dose changes."}
+            ? "Add each hormone treatment once — product, dose and route. Then log only the changes, not the same details again."
+            : "Add each antihistamine once — product and dose. Then log only the changes, not the same details again."}
         </p>
       </div>
 
@@ -95,6 +95,7 @@ export default function TreatmentTracker({ treatmentType = "HRT" }) {
         <DoseEventForm
           treatmentType={treatmentType}
           initial={editingEvent}
+          periods={typePeriods}
           onSave={saveEvent}
           onCancel={closeForms}
         />
@@ -107,14 +108,14 @@ export default function TreatmentTracker({ treatmentType = "HRT" }) {
             onClick={() => setMode("period")}
             className="flex-1 h-11 text-xs"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" /> Add treatment period
+            <Plus className="w-3.5 h-3.5 mr-1.5" /> Add a treatment
           </Button>
           <Button
             variant="outline"
             onClick={() => setMode("event")}
             className="flex-1 h-11 text-xs"
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" /> Log dose / change
+            <Plus className="w-3.5 h-3.5 mr-1.5" /> Log a change
           </Button>
         </div>
       )}
