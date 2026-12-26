@@ -27,7 +27,6 @@ const HABIT_LIBRARY = {
     "Keto Diet",
     "Anti-Inflammatory Diet",
     "Low Histamine Diet",
-    "GLP-1 Protocol",
   ],
   "Circadian / Environmental": [
     "Morning Sun (15+ min)",
@@ -43,6 +42,7 @@ const HABIT_LIBRARY = {
     "Magnesium",
   ],
   Medication: [
+    "GLP-1 Protocol",
     "H1 Antihistamine — Morning",
     "H1 Antihistamine — Evening",
     "H2 Antihistamine — Morning",
